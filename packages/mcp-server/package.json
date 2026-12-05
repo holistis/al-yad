@@ -1,6 +1,6 @@
 {
   "name": "yad-agent-mcp",
-  "version": "0.1.0",
+  "version": "0.1.2",
   "description": "MCP server that lets an AI agent (Claude Code, Cursor, etc.) drive Yad, a local browser-automation companion, over its existing local HTTP API.",
   "type": "module",
   "main": "./dist/index.js",
