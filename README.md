@@ -29,6 +29,8 @@
   <a href="LICENSE"><img alt="MIT licence" src="https://img.shields.io/badge/license-MIT-2EA043"></a>
 </p>
 
+<p align="center"><sub><a href="README.nl.md">Nederlandse versie</a></sub></p>
+
 <p align="center">
   <img src="docs/winkelplaatjes/yad-3-klaar-met-resultaat.png" alt="The Yad side panel next to a demo supplier portal. Yad has fetched six invoices from 2026, reports 1,598.65 euro in total and points out the one that is still open." width="880">
 </p>
