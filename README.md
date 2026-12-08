@@ -15,7 +15,7 @@ Built by [Abdellah Ouadoudi](https://github.com/holistis)
 
 - **The YAD website (live landing page): https://yadagent.com**, own domain, purchased 2026-08-25, migrated live 2026-08-26. Also live in Dutch as a second language, every page has an `-nl` counterpart (for example `/yad-nl`, `/yad-business-nl`). Served from the same server as before (nginx vhost proxies `/` to the `/yad` route on the x402 server). The old https://wazir-x402.duckdns.org/yad URL still works and serves the same content, but yadagent.com is now the canonical one.
 - **Chrome Web Store listing** (install page): https://chromewebstore.google.com/detail/dacfhekkemkiikecbjffmbdcohddodea, live and installable today.
-- **Microsoft Edge Add-ons**: submitted 2026-08-26, in review (Microsoft's own estimate is about 7 business days).
+- **Microsoft Edge Add-ons**: submitted 2026-08-26.
 - **Brave**: supported today, no separate submission needed. Brave installs the same Chrome Web Store extension directly, verified working via a real native-messaging handshake test, not assumed.
 - Landing page source lives in `site/index.html`; the deployed copy lives at `/app/euler-liquidator/data/yad-landing.html` on the server. nginx config for the domain: `/etc/nginx/sites-available/yadagent` on the Hetzner box.
 
@@ -25,30 +25,43 @@ Yad is two separate installs, on purpose. Part A, the extension, from the [Chrom
 
 **Second account / second profile, run side by side.** `YAD_INSTANCE=<name> YAD_PORT=<port>` on setup registers a second, fully independent companion (its own native-messaging host, its own port, its own data files), so a second Chrome profile can pair with it without ever touching the first instance's tabs or session. Point the second profile's extension at it under Settings → Advanced. Without those env vars, nothing changes for a single-instance setup.
 
-> **Benchmark results** (gpt-4o-mini, July 2025):
-> 92% fully correct on 25-task open benchmark · 100% on 5 authenticated tasks · 100% pass+partial · avg 2.7 steps · avg 8.7s per task
-> → See [Benchmark](#benchmark) section below.
+## What Yad does today
+
+Each point below is something the code does now. The dated build log is in [docs/MIJLPALEN.md](docs/MIJLPALEN.md).
+
+- **Works in your own, logged-in browser.** Install the extension from the Chrome Web Store (Chrome and Brave) and pair it with the companion, or let the companion attach to a Chrome you already run over CDP. Cookies and sessions stay on your machine and the API key is encrypted on your device.
+- **Plans, acts, checks and recovers.** A multi-step loop with guards against drifting from the goal, making no progress, or extracting in circles. When it gets stuck it asks for a recovery plan, capped so it cannot ask forever. A task it has solved before replays from a 7-day action cache with no model calls.
+- **Reads pages compactly.** Accessibility-tree snapshots instead of screenshots, so it needs far fewer tokens, and it understands dropdowns and listboxes. It reads open shadow DOM, looks inside frames in standalone mode, and clicks with real, trusted mouse events over CDP.
+- **Safety is enforced in code, not in the prompt.** Only http and https; paying, ordering, checking out and deleting are never executed (Dutch and English checkout paths included); irreversible actions need your confirmation even in autonomous mode; a scope guard stops an agent from being steered to another origin, proven with a live adversarial test; a spend guard caps what a run can cost; the local API needs a token.
+- **Free models first, yours if you want.** A provider pool with a circuit breaker, free providers and a local Ollama. A paid fallback exists only if you switch it on.
+- **Other agents can drive it.** [`yad-agent-mcp`](https://www.npmjs.com/package/yad-agent-mcp) is an MCP server that lets Claude Code, Cursor and similar tools use Yad as their browser.
+- **Releases you can check.** `yadagent` is published from CI with npm provenance, and the repository has a security policy, dependency updates, code scanning and an SBOM. Our own adversarial re-audit in September 2026 found 23 confirmed issues: the five critical and high ones were fixed first and the rest followed (our own review, not an independent audit).
+
+**Measured on 29 August 2026**, 12 tasks, free models, one run each: **Yad 11/12 fully correct, 1 partial, 0 failed, 1.5 steps and 10.9 s per task on average.** browser-use on the same tasks: 12/12 by our keyword scoring, 3.25 steps and 21.9 s per task, with one confidently wrong answer. Small sample, our own scoring: read the caveats under [Benchmark](#benchmark) before quoting it.
 
 ## Benchmark
 
-YAD includes a fully open, reproducible benchmark suite. Every task definition, scoring script, and result file is checked into this repository, anyone can reproduce the numbers by running `pnpm benchmark`.
+YAD includes an open, reproducible benchmark suite. The task definitions (`data/benchmark-tasks*.jsonl`) and the scoring script (`scripts/benchmark.ts`) are in this repository, and so are the raw result files of the runs quoted below ([`docs/benchmark/`](docs/benchmark/)). Anyone can run it again with `pnpm benchmark`.
 
-### Results (July 2025, gpt-4o-mini via OpenRouter)
+### Results
 
-| Suite | Tasks | Fully correct | Pass+partial | Avg steps | Avg time |
-|-------|-------|---------------|--------------|-----------|----------|
-| Main (25 tasks) | product-research, content-extraction, web-research, news-monitoring | **23/25 (92%)** | 25/25 (100%) | 2.7 | 8.7s |
-| Auth (5 tasks) | authenticated login + extract | **5/5 (100%)** | 5/5 (100%) | 6.0 | 25.5s |
-| Extended (10 tasks) | academic-research (ArXiv), reference-lookup (Cambridge Dict.), code-research (GitHub) | **10/10 (100%)** | 10/10 (100%) | 1.9 | 8.2s |
-| **Combined (all suites)** | **40 tasks** | **38/40 (95%)** | **40/40 (100%)** | n/a | n/a |
+**Head-to-head with browser-use, 28 and 29 August 2026.** The same 12 tasks (`bk-001` to `bk-008` on books.toscrape.com, `qt-001` to `qt-004` on quotes.toscrape.com) for both, free models only, one run each.
 
-Results by difficulty (main suite):
+| | Yad | browser-use (`minimax/minimax-m3:free`, no vision) |
+|---|---|---|
+| Fully correct | **11/12 (91.7%)**, 1 partial, 0 failed | 12/12 "pass" by our keyword scoring, but one answer was wrong (below) |
+| Average steps | **1.5** | 3.25 |
+| Average time per task | **10.9 s** | 21.9 s |
 
-| Difficulty | Fully correct | Score |
-|------------|---------------|-------|
-| Easy (11 tasks) | 10/11 | 91% |
-| Medium (11 tasks) | 10/11 | 91% |
-| Hard (3 tasks) | 3/3 | 100% |
+Yad was faster on 11 of the 12 tasks. Raw data: [`docs/benchmark/yad-2026-08-29T06-22-55.json`](docs/benchmark/yad-2026-08-29T06-22-55.json) and [`docs/benchmark/browser-use-2026-08-29.json`](docs/benchmark/browser-use-2026-08-29.json).
+
+**The answer that matters most (task `bk-007`, "find a 5-star book").** browser-use answered "A Light in the Attic, 5 stars, £51.77". Checked against the page's HTML, that book has 3 stars; the four 5-star books on page 1 are Sapiens, Set Me Free, Scott Pilgrim's Precious Little Life and Rip it Up and Start Again. Yad returned an honest *partial*: star ratings are CSS icons rather than text, so it could not confirm the answer from text extraction. Our own keyword scoring did not catch the wrong answer (it only checked for a "£" sign), so that is also a lesson for our scoring.
+
+**What went wrong on the way, and why it is published.** The same 12 tasks first scored 66.7% (8 fully correct, 4 partial), then 8.3% in a later run. That later run was not a measurement of the current code: the local checkout was behind `main`, still used old, broken model names and lacked the compare/rank/count guard from PR #2. After pulling `main`, the same tasks scored 91.7%. All four runs are in [`docs/benchmark/`](docs/benchmark/), with a note on each.
+
+**What this does and does not show.** Twelve tasks, two practice sites, one run per setup, free models and our own scoring. It supports "fast, step-efficient, and honest about what it cannot verify". It does not prove Yad is better than browser-use in general.
+
+An earlier version of this README quoted 92% on a 25-task suite and 95% on 40 tasks. The result files for those runs are not in this repository, so we no longer quote those numbers.
 
 ### Task categories
 
@@ -90,7 +103,7 @@ YAD_MODEL=gpt-4o pnpm benchmark
 
 ### Methodology notes
 
-YAD uses **accessibility tree snapshots** (roles, refs, text) rather than screenshots. This makes it faster and cheaper than vision-based agents, but blind to purely visual structure (canvas, custom dropdowns, icon-only controls). A vision fallback for those cases is a known gap, not yet built.
+YAD uses **accessibility tree snapshots** (roles, refs, text) rather than screenshots. This makes it faster and cheaper than vision-based agents, but blind to purely visual structure (canvas, icon-only controls, ratings drawn as CSS icons). A vision fallback for those cases is a known gap, not yet built.
 
 The agent loop runs a multi-step plan-execute cycle with:
 - 5-call same-URL goal-drift guard (with LLM judge check)
@@ -107,31 +120,31 @@ The benchmark measures whether the agent completes the goal and puts the correct
 
 | Agent | Score | Task count | Technique | Logged-in session? | Cost per task |
 |-------|-------|------------|-----------|---------------------|---------------|
-| **YAD** | **92% (25 tasks)** | 25 | Accessibility tree | **Yes, user's own Chrome** | Near-zero (cache replay) |
-| NanoBrowser | No benchmark published | n/a | Unknown | Yes (extension) | Unknown |
+| **YAD** | **91.7% (11/12, our own tasks, 29 Aug 2026)** | 12 | Accessibility tree | **Yes, user's own Chrome** | Near-zero on repeats (cache replay) |
+| NanoBrowser | Not measured by us | n/a | Unknown | Yes (extension) | Unknown |
 | browser-use | 89.1% (WebVoyager) | 586 | DOM + screenshots | No, fresh browser | API cost per run |
 | Skyvern 2.0 | 85.85% (WebVoyager) | 643 | Cloud browser pool | No, cloud browser | Paid cloud |
 | WebVoyager (baseline) | 59.1% (WebVoyager) | 643 | GPT-4V + screenshots | No, fresh browser | High (GPT-4V tokens) |
+
+The scores of the other agents are as reported by their vendors on WebVoyager, a different benchmark. We did not reproduce them and they are not comparable to our 12-task run. The only competitor we ran ourselves is browser-use, in the head-to-head above.
 
 **Key differentiators:**
 
 1. **Persistent logged-in session.** All major competitors (browser-use, Skyvern, WebVoyager) start a fresh browser per task. YAD works inside the user's real Chrome with all cookies and sessions intact. This is the difference between "demo on an empty account" and "real daily automation."
 
-2. **Accessibility tree, not screenshots.** Reading roles and text directly is faster and cheaper than sending images to a vision model. YAD's avg task time is 8.7s vs WebVoyager's minutes per task.
+2. **Accessibility tree, not screenshots.** Reading roles and text directly is faster and cheaper than sending images to a vision model. In our 12-task run Yad averaged 10.9 s per task and browser-use 21.9 s. Yad's snapshot is deliberately compact (at most 120 elements and 1,500 characters of text per step); on 28 August 2026 browser-use's default prompt needed more than 14,500 tokens in a single step and exceeded the 8,000 tokens-per-minute limit of Groq's free tier for `openai/gpt-oss-120b`.
 
 3. **Recovery loop, not yet claimed as full learning.** YAD detects 8 types of stuck signals (goal-drift, consecutive failures, url-regression, etc.), automatically generates an LLM recovery plan in under 3 seconds, and stores successful patterns in a recovery-store for instant reuse on the same site and signal. That is proven recovery, not general-purpose learning across sites, and this README will not claim more than that until it is built.
 
 4. **Near-zero cost on repeated tasks.** The action-cache stores proven action sequences (7-day TTL). Repeated tasks run with 0 LLM calls, returning in about 2 seconds. Cache hit rate grows with usage.
 
-5. **NanoBrowser comparison.** The closest Chrome-extension competitor. As of July 2025, NanoBrowser publishes no benchmark scores. YAD is the only Chrome-extension web agent with an open, reproducible benchmark.
+5. **Not yet compared.** NanoBrowser, the closest Chrome-extension competitor, is not benchmarked by us.
 
 ### Benchmark scope note, read this before quoting a number from this README
 
-YAD's 25-task suite is intentionally smaller than WebVoyager's 643-task benchmark, and the two were not run under identical conditions. The tasks cover similar categories (product research, content extraction, web research, news monitoring) on deterministic test sites (books.toscrape.com, quotes.toscrape.com) and live sites (Wikipedia, HackerNews). The static sites ensure reproducibility across runs; the live sites may cause minor variance.
+Our suites are small (12 to 40 tasks), run on deterministic practice sites (books.toscrape.com, quotes.toscrape.com) and a few live sites, and are scored by our own keyword matching, which can miss a wrong answer (`bk-007`). WebVoyager's 643 tasks are a different benchmark and we did not reproduce the vendor-reported scores in the table. What the numbers support: Yad is fast, step-efficient and tends to admit what it cannot verify on a small, open benchmark, and it has an architectural difference the others lack by design: it works in your real, logged-in browser. A larger head-to-head that someone other than us runs is still to be done.
 
-YAD's 92% is not a proven win over browser-use's 89.1%. Different task count, different sites, different scoring harness, no head-to-head run. What the numbers do support: YAD shows strong results on a small, fully reproducible, open benchmark, and it has real architectural advantages for persistent, logged-in browser automation that the other systems structurally do not have (they start a fresh browser per task by design). A direct head-to-head run on the full WebVoyager set is the only thing that would make a real comparison claim, and that has not happened yet.
-
-Full result files are in `data/benchmark-results-*.json`.
+Raw result files: [`docs/benchmark/`](docs/benchmark/).
 
 ---
 
@@ -139,13 +152,13 @@ Full result files are in `data/benchmark-results-*.json`.
 
 - `packages/shared`: shared types/protocol between Hand and Brain.
 - `packages/companion`: the Brain. Native-messaging host, agent-loop, engine (LLM-router), memory (action-cache, recovery-store), key (session/vault), gate (guardrails). Published standalone as [`yadagent` on npm](https://www.npmjs.com/package/yadagent), see `packages/companion/npm-package`.
-- `packages/extension`: the Hand. MV3 extension (WXT), keeps native-messaging port open, executes actions. Chrome and Brave live today, Edge submitted and in review.
+- `packages/extension`: the Hand. MV3 extension (WXT), keeps native-messaging port open, executes actions. Chrome and Brave live today, Edge submitted on 2026-08-26.
 - `packages/dashboard`: v1 orchestrator UI in front of `main-server.ts`, an in-memory job-queue, worker-pool and a single polling page (single-tenant, no auth/billing yet, multi-tenant control and billing is a later phase, not built).
 - `packages/desktop-app`: an early, working prototype of Yad as a standalone program window, no browser extension needed. Real and tested, not a mockup, but not yet a one-click installer. Requires building from source.
 
 ## Status
 
-Live and installable on the Chrome Web Store and via Brave today. Edge Add-ons submission is in review. The website (yadagent.com) is live in English and Dutch, with a security writeup, a blog, and a hosted-teams offering. The desktop-app package is an early prototype, not yet packaged for non-technical users. Firefox and Safari are not built. This section is kept current, not left on an old milestone.
+Live and installable on the Chrome Web Store and via Brave today. The Edge Add-ons submission went in on 2026-08-26. The website (yadagent.com) is live in English and Dutch, with a security writeup, a blog, and a hosted-teams offering. The desktop-app package is an early prototype, not yet packaged for non-technical users. Firefox and Safari are not built. This section is kept current, not left on an old milestone.
 
 ## License discipline
 

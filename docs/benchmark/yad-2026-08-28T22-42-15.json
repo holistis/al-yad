@@ -1,0 +1,226 @@
+{
+  "runAt": "2026-08-28T22:42:15.021Z",
+  "totalTasks": 12,
+  "passed": 1,
+  "partial": 0,
+  "failed": 11,
+  "errors": 0,
+  "passRate": 0.08333333333333333,
+  "fullPassRate": 0.08333333333333333,
+  "avgSteps": 1,
+  "avgDurationMs": 74132,
+  "byCategory": {
+    "product-research": {
+      "total": 8,
+      "passed": 1,
+      "partial": 0,
+      "score": 1
+    },
+    "content-extraction": {
+      "total": 4,
+      "passed": 0,
+      "partial": 0,
+      "score": 0
+    }
+  },
+  "byDifficulty": {
+    "easy": {
+      "total": 6,
+      "passed": 1,
+      "score": 1
+    },
+    "medium": {
+      "total": 5,
+      "passed": 0,
+      "score": 0
+    },
+    "hard": {
+      "total": 1,
+      "passed": 0,
+      "score": 0
+    }
+  },
+  "results": [
+    {
+      "id": "bk-001",
+      "category": "product-research",
+      "difficulty": "easy",
+      "goal": "Ga naar books.toscrape.com en vertel me de titel en prijs van het eerste boek dat je ziet op de homepage.",
+      "verdict": "pass",
+      "score": 1,
+      "status": "klaar",
+      "summary": "Het eerste boek is 'A Light in the ...' en de prijs is £51.77.\n\n— Gevonden —\n1. A Light in the ...",
+      "steps": 1,
+      "durationMs": 1960,
+      "matchedKeywords": [
+        "£"
+      ],
+      "providersUsed": []
+    },
+    {
+      "id": "bk-002",
+      "category": "product-research",
+      "difficulty": "easy",
+      "goal": "Ga naar books.toscrape.com en zoek het goedkoopste boek op de eerste pagina. Geef de titel en prijs.",
+      "verdict": "fail",
+      "score": 0,
+      "status": "fout",
+      "summary": "",
+      "steps": 0,
+      "durationMs": 80838,
+      "failReason": "status=fout",
+      "matchedKeywords": [],
+      "providersUsed": []
+    },
+    {
+      "id": "bk-003",
+      "category": "product-research",
+      "difficulty": "easy",
+      "goal": "Ga naar books.toscrape.com en vertel me hoeveel boeken er in totaal beschikbaar zijn (het totale aantal staat vermeld op de pagina).",
+      "verdict": "fail",
+      "score": 0,
+      "status": "fout",
+      "summary": "",
+      "steps": 0,
+      "durationMs": 80715,
+      "failReason": "status=fout",
+      "matchedKeywords": [],
+      "providersUsed": []
+    },
+    {
+      "id": "bk-004",
+      "category": "product-research",
+      "difficulty": "medium",
+      "goal": "Ga naar books.toscrape.com, navigeer naar de categorie 'Mystery' en vertel me de titel van het eerste boek in die categorie.",
+      "verdict": "fail",
+      "score": 0,
+      "status": "fout",
+      "summary": "",
+      "steps": 0,
+      "durationMs": 80756,
+      "failReason": "status=fout",
+      "matchedKeywords": [],
+      "providersUsed": []
+    },
+    {
+      "id": "bk-005",
+      "category": "product-research",
+      "difficulty": "medium",
+      "goal": "Ga naar books.toscrape.com, navigeer naar de categorie 'Science' en vertel me hoeveel boeken er in die categorie staan.",
+      "verdict": "fail",
+      "score": 0,
+      "status": "fout",
+      "summary": "",
+      "steps": 0,
+      "durationMs": 81105,
+      "failReason": "status=fout",
+      "matchedKeywords": [],
+      "providersUsed": []
+    },
+    {
+      "id": "bk-006",
+      "category": "product-research",
+      "difficulty": "medium",
+      "goal": "Ga naar books.toscrape.com, klik op 'next' om naar pagina 2 te gaan. Zodra je op pagina 2 staat: gebruik extract ZONDER ref (geen ref= veld) om de pagina te lezen. Geef de titel van het eerste boek op pagina 2.",
+      "verdict": "fail",
+      "score": 0,
+      "status": "fout",
+      "summary": "",
+      "steps": 0,
+      "durationMs": 80482,
+      "failReason": "status=fout",
+      "matchedKeywords": [],
+      "providersUsed": []
+    },
+    {
+      "id": "bk-007",
+      "category": "product-research",
+      "difficulty": "medium",
+      "goal": "Ga naar books.toscrape.com. Gebruik extract ZONDER ref (geen ref= veld) om de volledige pagina te lezen — de pagina bevat beoordelingen van alle boeken. Zoek een boek met een 5-sterren beoordeling en geef de titel en prijs.",
+      "verdict": "fail",
+      "score": 0,
+      "status": "fout",
+      "summary": "",
+      "steps": 0,
+      "durationMs": 81771,
+      "failReason": "status=fout",
+      "matchedKeywords": [],
+      "providersUsed": []
+    },
+    {
+      "id": "bk-008",
+      "category": "product-research",
+      "difficulty": "hard",
+      "goal": "Ga naar books.toscrape.com, klik op het eerste boek op de homepage. Zodra je op de productpagina staat: gebruik extract ZONDER ref (geen ref= veld) om de volledige pagina te lezen. Geef de titel en een samenvatting van de beschrijving in 2 zinnen.",
+      "verdict": "fail",
+      "score": 0,
+      "status": "fout",
+      "summary": "",
+      "steps": 0,
+      "durationMs": 80959,
+      "failReason": "status=fout",
+      "matchedKeywords": [],
+      "providersUsed": []
+    },
+    {
+      "id": "qt-001",
+      "category": "content-extraction",
+      "difficulty": "easy",
+      "goal": "Ga naar quotes.toscrape.com en geef me de eerste quote die je ziet inclusief de naam van de auteur.",
+      "verdict": "fail",
+      "score": 0,
+      "status": "fout",
+      "summary": "",
+      "steps": 0,
+      "durationMs": 79667,
+      "failReason": "status=fout",
+      "matchedKeywords": [],
+      "providersUsed": []
+    },
+    {
+      "id": "qt-002",
+      "category": "content-extraction",
+      "difficulty": "easy",
+      "goal": "Ga naar quotes.toscrape.com en geef me alle auteursnamen die op de eerste pagina vermeld staan. Lijst ze op.",
+      "verdict": "fail",
+      "score": 0,
+      "status": "fout",
+      "summary": "",
+      "steps": 0,
+      "durationMs": 79869,
+      "failReason": "status=fout",
+      "matchedKeywords": [],
+      "providersUsed": []
+    },
+    {
+      "id": "qt-003",
+      "category": "content-extraction",
+      "difficulty": "easy",
+      "goal": "Ga naar quotes.toscrape.com en geef me de top 5 meest gebruikte tags die rechts op de pagina staan.",
+      "verdict": "fail",
+      "score": 0,
+      "status": "fout",
+      "summary": "",
+      "steps": 0,
+      "durationMs": 80773,
+      "failReason": "status=fout",
+      "matchedKeywords": [],
+      "providersUsed": []
+    },
+    {
+      "id": "qt-004",
+      "category": "content-extraction",
+      "difficulty": "medium",
+      "goal": "Ga naar quotes.toscrape.com en navigeer naar de pagina met quotes getagd als 'love'. Geef me de eerste quote op die pagina.",
+      "verdict": "fail",
+      "score": 0,
+      "status": "fout",
+      "summary": "",
+      "steps": 0,
+      "durationMs": 80689,
+      "failReason": "status=fout",
+      "matchedKeywords": [],
+      "providersUsed": []
+    }
+  ]
+}

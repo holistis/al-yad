@@ -1,0 +1,255 @@
+{
+  "runAt": "2026-08-28T21:08:03.664Z",
+  "totalTasks": 12,
+  "passed": 8,
+  "partial": 4,
+  "failed": 0,
+  "errors": 0,
+  "passRate": 1,
+  "fullPassRate": 0.6666666666666666,
+  "avgSteps": 2.1666666666666665,
+  "avgDurationMs": 11995.333333333334,
+  "byCategory": {
+    "product-research": {
+      "total": 6,
+      "passed": 3,
+      "partial": 3,
+      "score": 4.5
+    },
+    "content-extraction": {
+      "total": 6,
+      "passed": 5,
+      "partial": 1,
+      "score": 5.5
+    }
+  },
+  "byDifficulty": {
+    "easy": {
+      "total": 4,
+      "passed": 2,
+      "score": 3
+    },
+    "medium": {
+      "total": 7,
+      "passed": 5,
+      "score": 6
+    },
+    "hard": {
+      "total": 1,
+      "passed": 1,
+      "score": 1
+    }
+  },
+  "results": [
+    {
+      "id": "bk-003",
+      "category": "product-research",
+      "difficulty": "easy",
+      "goal": "Ga naar books.toscrape.com en vertel me hoeveel boeken er in totaal beschikbaar zijn (het totale aantal staat vermeld op de pagina).",
+      "verdict": "partial",
+      "score": 0.5,
+      "status": "klaar",
+      "summary": "totaal aantal boeken: Home\ntotaal aantal boeken: Home",
+      "steps": 2,
+      "durationMs": 13177,
+      "matchedKeywords": [],
+      "providersUsed": [
+        "paid:openai/gpt-4o-mini"
+      ]
+    },
+    {
+      "id": "bk-004",
+      "category": "product-research",
+      "difficulty": "medium",
+      "goal": "Ga naar books.toscrape.com, navigeer naar de categorie 'Mystery' en vertel me de titel van het eerste boek in die categorie.",
+      "verdict": "pass",
+      "score": 1,
+      "status": "klaar",
+      "summary": "Het eerste boek in de categorie 'Mystery' is 'Sharp Objects' van Gillian Flynn.",
+      "steps": 2,
+      "durationMs": 12395,
+      "matchedKeywords": [
+        "Sharp Objects"
+      ],
+      "providersUsed": [
+        "paid:openai/gpt-4o-mini"
+      ]
+    },
+    {
+      "id": "bk-005",
+      "category": "product-research",
+      "difficulty": "medium",
+      "goal": "Ga naar books.toscrape.com, navigeer naar de categorie 'Science' en vertel me hoeveel boeken er in die categorie staan.",
+      "verdict": "pass",
+      "score": 1,
+      "status": "klaar",
+      "summary": "In de categorie 'Science' staan er 14 boeken.",
+      "steps": 2,
+      "durationMs": 8200,
+      "matchedKeywords": [
+        "14"
+      ],
+      "providersUsed": [
+        "paid:openai/gpt-4o-mini"
+      ]
+    },
+    {
+      "id": "bk-006",
+      "category": "product-research",
+      "difficulty": "medium",
+      "goal": "Ga naar books.toscrape.com, klik op 'next' om naar pagina 2 te gaan. Zodra je op pagina 2 staat: gebruik extract ZONDER ref (geen ref= veld) om de pagina te lezen. Geef de titel van het eerste boek op pagina 2.",
+      "verdict": "partial",
+      "score": 0.5,
+      "status": "klaar",
+      "summary": "1. Books to Scrape We love being scraped!\n2. Historical Fiction\n3. Sequential Art\n4. Womens Fiction\n5. Science Fiction\n6. Sports and Games\n7. Add a comment\n8. Autobiography\n9. Adult Fiction\n10. Food and Drink\n11. Christian Fiction\n12. Contemporary\n13. Spirituality\n14. Short Stories\n15. All products\n16. 1000 results - showing 21 to 40.\n17. Add to basket\n18. How Music Works\n19. Foolproof Preserving: A Guide ...\n20. Chase Me (Paris Nights ...",
+      "steps": 3,
+      "durationMs": 17303,
+      "matchedKeywords": [],
+      "providersUsed": [
+        "paid:openai/gpt-4o-mini"
+      ]
+    },
+    {
+      "id": "bk-007",
+      "category": "product-research",
+      "difficulty": "medium",
+      "goal": "Ga naar books.toscrape.com. Gebruik extract ZONDER ref (geen ref= veld) om de volledige pagina te lezen — de pagina bevat beoordelingen van alle boeken. Zoek een boek met een 5-sterren beoordeling en geef de titel en prijs.",
+      "verdict": "partial",
+      "score": 0.5,
+      "status": "klaar",
+      "summary": "1. Books to Scrape We love being scraped!\n2. Historical Fiction\n3. Sequential Art\n4. Womens Fiction\n5. Science Fiction\n6. Sports and Games\n7. Add a comment\n8. Autobiography\n9. Adult Fiction\n10. Food and Drink\n11. Christian Fiction\n12. Contemporary\n13. Spirituality\n14. Short Stories\n15. All products\n16. 1000 results - showing 1 to 20.\n17. A Light in the ...\n18. Add to basket\n19. Tipping the Velvet\n20. Sharp Objects",
+      "steps": 2,
+      "durationMs": 13657,
+      "matchedKeywords": [],
+      "providersUsed": [
+        "paid:openai/gpt-4o-mini"
+      ]
+    },
+    {
+      "id": "bk-008",
+      "category": "product-research",
+      "difficulty": "hard",
+      "goal": "Ga naar books.toscrape.com, klik op het eerste boek op de homepage. Zodra je op de productpagina staat: gebruik extract ZONDER ref (geen ref= veld) om de volledige pagina te lezen. Geef de titel en een samenvatting van de beschrijving in 2 zinnen.",
+      "verdict": "pass",
+      "score": 1,
+      "status": "klaar",
+      "summary": "De titel van het boek is 'A Light in the Attic'. Het is een klassieke verzameling poëzie en tekeningen van Shel Silverstein die zijn 20-jarig jubileum viert met deze speciale editie.\n\n— Gevonden —\n1. A Light in the Attic\n2. In stock (22 available)\n3. Product Description\n4. Product Information\n5. UPC\ta897fe39b1053632\n6. Product Type\tBooks\n7. Price (excl. tax)\t£51.77\n8. Price (incl. tax)\t£51.77\n9. Availability\tIn stock (22 available)\n10. Number of reviews\t0",
+      "steps": 3,
+      "durationMs": 14128,
+      "matchedKeywords": [
+        "Light"
+      ],
+      "providersUsed": [
+        "paid:openai/gpt-4o-mini"
+      ]
+    },
+    {
+      "id": "qt-001",
+      "category": "content-extraction",
+      "difficulty": "easy",
+      "goal": "Ga naar quotes.toscrape.com en geef me de eerste quote die je ziet inclusief de naam van de auteur.",
+      "verdict": "pass",
+      "score": 1,
+      "status": "klaar",
+      "summary": "De eerste quote is: 'The world as we have created it is a process of our thinking. It cannot be changed without changing our thinking.' — Albert Einstein.",
+      "steps": 1,
+      "durationMs": 3098,
+      "matchedKeywords": [
+        "Einstein"
+      ],
+      "providersUsed": [
+        "paid:openai/gpt-4o-mini"
+      ]
+    },
+    {
+      "id": "qt-002",
+      "category": "content-extraction",
+      "difficulty": "easy",
+      "goal": "Ga naar quotes.toscrape.com en geef me alle auteursnamen die op de eerste pagina vermeld staan. Lijst ze op.",
+      "verdict": "pass",
+      "score": 1,
+      "status": "klaar",
+      "summary": "1. Quotes to Scrape\n2. “The world as we have created it is a process of our thinking. It cannot be changed without changing our thinking.”\n3. by Albert Einstein (about)\n4. Tags: change deep-thoughts thinking world\n5. “It is our choices, Harry, that show what we truly are, far more than our abilities.”\n6. by J.K. Rowling (about)\n7. Tags: abilities choices\n8. Tags: inspirational life live miracle miracles\n9. “The person, be it gentleman or lady, who has not pleasure in a good novel, must be intolerably stupid.”\n10. by Jane Austen (about)\n11. Tags: aliteracy books classic humor\n12. “Imperfection is beauty, madness is genius and it's better to be absolutely ridiculous than absolutely boring.”\n13. by Marilyn Monroe (about)\n14. Tags: be-yourself inspirational\n15. “Try not to become a man of success. Rather become a man of value.”\n16. Tags: adulthood success value\n17. “It is better to be hated for what you are than to be loved for what you are not.”\n18. by André Gide (about)\n19. Tags: life love\n20. “I have not failed. I've just found 10,000 ways that won't work.”",
+      "steps": 2,
+      "durationMs": 11938,
+      "matchedKeywords": [
+        "Einstein",
+        "Austen",
+        "Rowling"
+      ],
+      "providersUsed": [
+        "paid:openai/gpt-4o-mini"
+      ]
+    },
+    {
+      "id": "qt-003",
+      "category": "content-extraction",
+      "difficulty": "easy",
+      "goal": "Ga naar quotes.toscrape.com en geef me de top 5 meest gebruikte tags die rechts op de pagina staan.",
+      "verdict": "partial",
+      "score": 0.5,
+      "status": "klaar",
+      "summary": "1. deep-thoughts",
+      "steps": 2,
+      "durationMs": 11247,
+      "matchedKeywords": [],
+      "providersUsed": [
+        "paid:openai/gpt-4o-mini"
+      ]
+    },
+    {
+      "id": "qt-004",
+      "category": "content-extraction",
+      "difficulty": "medium",
+      "goal": "Ga naar quotes.toscrape.com en navigeer naar de pagina met quotes getagd als 'love'. Geef me de eerste quote op die pagina.",
+      "verdict": "pass",
+      "score": 1,
+      "status": "klaar",
+      "summary": "De eerste quote op de pagina met het label 'love' is: 'It is better to be hated for what you are than to be loved for what you are not.' — André Gide.",
+      "steps": 2,
+      "durationMs": 10700,
+      "matchedKeywords": [
+        "hated"
+      ],
+      "providersUsed": [
+        "paid:openai/gpt-4o-mini"
+      ]
+    },
+    {
+      "id": "qt-005",
+      "category": "content-extraction",
+      "difficulty": "medium",
+      "goal": "Ga naar quotes.toscrape.com en zoek alle quotes van Albert Einstein op. Vertel me hoeveel quotes hij heeft en geef één citaat.",
+      "verdict": "pass",
+      "score": 1,
+      "status": "klaar",
+      "summary": "Albert Einstein heeft 3 citaten op deze pagina. Eén van zijn citaten is: 'The world as we have created it is a process of our thinking. It cannot be changed without changing our thinking.'\n\n— Gevonden —\n1. deep-thoughts",
+      "steps": 2,
+      "durationMs": 8664,
+      "matchedKeywords": [
+        "Einstein"
+      ],
+      "providersUsed": [
+        "paid:openai/gpt-4o-mini"
+      ]
+    },
+    {
+      "id": "qt-006",
+      "category": "content-extraction",
+      "difficulty": "medium",
+      "goal": "Ga naar quotes.toscrape.com, navigeer naar pagina 2 door op 'Next' te klikken. Zodra je op pagina 2 staat: gebruik extract zonder ref om de pagina te lezen. Geef de eerste quote en auteursnaam.",
+      "verdict": "pass",
+      "score": 1,
+      "status": "klaar",
+      "summary": "1. Quotes to Scrape\n2. by Marilyn Monroe (about)\n3. Tags: friends heartbreak inspirational life love sisters\n4. “It takes a great deal of bravery to stand up to our enemies, but just as much to stand up to our friends.”\n5. by J.K. Rowling (about)\n6. Tags: courage friends\n7. “If you can't explain it to a six year old, you don't understand it yourself.”\n8. by Albert Einstein (about)\n9. Tags: simplicity understand\n10. “You may not be her",
+      "steps": 3,
+      "durationMs": 19437,
+      "matchedKeywords": [
+        "Monroe"
+      ],
+      "providersUsed": [
+        "paid:openai/gpt-4o-mini"
+      ]
+    }
+  ]
+}

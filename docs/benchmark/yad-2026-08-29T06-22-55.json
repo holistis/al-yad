@@ -1,0 +1,227 @@
+{
+  "runAt": "2026-08-29T06:22:55.869Z",
+  "totalTasks": 12,
+  "passed": 11,
+  "partial": 1,
+  "failed": 0,
+  "errors": 0,
+  "passRate": 1,
+  "fullPassRate": 0.9166666666666666,
+  "avgSteps": 1.5,
+  "avgDurationMs": 10902.75,
+  "byCategory": {
+    "product-research": {
+      "total": 8,
+      "passed": 7,
+      "partial": 1,
+      "score": 7.5
+    },
+    "content-extraction": {
+      "total": 4,
+      "passed": 4,
+      "partial": 0,
+      "score": 4
+    }
+  },
+  "byDifficulty": {
+    "easy": {
+      "total": 6,
+      "passed": 6,
+      "score": 6
+    },
+    "medium": {
+      "total": 5,
+      "passed": 4,
+      "score": 4.5
+    },
+    "hard": {
+      "total": 1,
+      "passed": 1,
+      "score": 1
+    }
+  },
+  "results": [
+    {
+      "id": "bk-001",
+      "category": "product-research",
+      "difficulty": "easy",
+      "goal": "Ga naar books.toscrape.com en vertel me de titel en prijs van het eerste boek dat je ziet op de homepage.",
+      "verdict": "pass",
+      "score": 1,
+      "status": "klaar",
+      "summary": "Het eerste boek is 'A Light in the ...' en de prijs is £51.77.\n\n— Gevonden —\n1. A Light in the ...",
+      "steps": 1,
+      "durationMs": 5080,
+      "matchedKeywords": [
+        "£"
+      ]
+    },
+    {
+      "id": "bk-002",
+      "category": "product-research",
+      "difficulty": "easy",
+      "goal": "Ga naar books.toscrape.com en zoek het goedkoopste boek op de eerste pagina. Geef de titel en prijs.",
+      "verdict": "pass",
+      "score": 1,
+      "status": "klaar",
+      "summary": "The cheapest book is \"Starving Hearts (Triangular Trade ...)\" — £13.99\n\n— Gevonden —\n1. Books to Scrape We love being scraped!\n2. Historical Fiction\n3. Sequential Art\n4. Womens Fiction\n5. Science Fiction\n6. Sports and Games\n7. Add a comment\n8. Autobiography\n9. Adult Fiction\n10. Food and Drink\n11. Christian Fiction\n12. Contemporary\n13. Spirituality\n14. Short Stories\n15. All products\n16. 1000 results - showing 1 to 20.\n17. A Light in the ...\n18. Add to basket\n19. Tipping the Velvet\n20. Sharp Objects",
+      "steps": 1,
+      "durationMs": 2212,
+      "matchedKeywords": [
+        "£"
+      ]
+    },
+    {
+      "id": "bk-003",
+      "category": "product-research",
+      "difficulty": "easy",
+      "goal": "Ga naar books.toscrape.com en vertel me hoeveel boeken er in totaal beschikbaar zijn (het totale aantal staat vermeld op de pagina).",
+      "verdict": "pass",
+      "score": 1,
+      "status": "klaar",
+      "summary": "Er zijn in totaal 1000 boeken beschikbaar.\n\n— Gevonden —\n1. Books to Scrape We love being scraped!\n2. Historical Fiction\n3. Sequential Art\n4. Womens Fiction\n5. Science Fiction\n6. Sports and Games\n7. Add a comment\n8. Autobiography\n9. Adult Fiction\n10. Food and Drink\n11. Christian Fiction\n12. Contemporary\n13. Spirituality\n14. Short Stories\n15. All products\n16. 1000 results - showing 1 to 20.\n17. A Light in the ...\n18. Add to basket\n19. Tipping the Velvet\n20. Sharp Objects",
+      "steps": 1,
+      "durationMs": 2330,
+      "matchedKeywords": [
+        "1000"
+      ]
+    },
+    {
+      "id": "bk-004",
+      "category": "product-research",
+      "difficulty": "medium",
+      "goal": "Ga naar books.toscrape.com, navigeer naar de categorie 'Mystery' en vertel me de titel van het eerste boek in die categorie.",
+      "verdict": "pass",
+      "score": 1,
+      "status": "klaar",
+      "summary": "Het eerste boek in de categorie Mystery op books.toscrape.com is: **Sharp Objects** (£47,82, door Gillian Flynn).",
+      "steps": 2,
+      "durationMs": 16883,
+      "matchedKeywords": [
+        "Sharp Objects"
+      ]
+    },
+    {
+      "id": "bk-005",
+      "category": "product-research",
+      "difficulty": "medium",
+      "goal": "Ga naar books.toscrape.com, navigeer naar de categorie 'Science' en vertel me hoeveel boeken er in die categorie staan.",
+      "verdict": "pass",
+      "score": 1,
+      "status": "klaar",
+      "summary": "In de categorie 'Science' op books.toscrape.com staan 14 boeken. Enkele titels zijn: The Most Perfect Thing, Immunity: How Elie Metchnikoff..., Sorting the Beef from the Bull, Tipping Point for Planet Earth, The Origin of Species, The Grand Design, Peak: Secrets from the New Science of Expertise, The Elegant Universe, The Disappearing Spoon, Surely You're Joking Mr. Feynman, Seven Brief Lessons on Physics en The Selfish Gene.",
+      "steps": 2,
+      "durationMs": 27041,
+      "matchedKeywords": [
+        "14"
+      ]
+    },
+    {
+      "id": "bk-006",
+      "category": "product-research",
+      "difficulty": "medium",
+      "goal": "Ga naar books.toscrape.com, klik op 'next' om naar pagina 2 te gaan. Zodra je op pagina 2 staat: gebruik extract ZONDER ref (geen ref= veld) om de pagina te lezen. Geef de titel van het eerste boek op pagina 2.",
+      "verdict": "pass",
+      "score": 1,
+      "status": "klaar",
+      "summary": "Het eerste boek op pagina 2 van books.toscrape.com is: **In Her Wake** (Amanda Jennings, £12.84).",
+      "steps": 2,
+      "durationMs": 17974,
+      "matchedKeywords": [
+        "Wake"
+      ]
+    },
+    {
+      "id": "bk-007",
+      "category": "product-research",
+      "difficulty": "medium",
+      "goal": "Ga naar books.toscrape.com. Gebruik extract ZONDER ref (geen ref= veld) om de volledige pagina te lezen — de pagina bevat beoordelingen van alle boeken. Zoek een boek met een 5-sterren beoordeling en geef de titel en prijs.",
+      "verdict": "partial",
+      "score": 0.5,
+      "status": "klaar",
+      "summary": "Op de huidige productoverzichtpagina (pagina 1) zijn geen 5-sterren boeken zichtbaar — de beoordelingen verschijnen als 'star-rating' iconen die niet in de tekstextractie terugkwamen. Om een 5-sterren boek te vinden moet je door de catalogus bladeren. Wil je dat ik door de pagina's heen klik (of direct naar een specifiek boek ga) om er een te vinden? Tip: op books.toscrape.com heeft elk product een eigen detailpagina waar de sterren als 'Five' worden weergegeven — bv. 'Sapiens: A Brief History of Humankind' of 'A Light in the Attic' (€51,77) op deze pagina. Laat me weten of ik op een titel moet klikken om de detailpagina te openen en de beoordeling te controleren.",
+      "steps": 1,
+      "durationMs": 1969,
+      "matchedKeywords": []
+    },
+    {
+      "id": "bk-008",
+      "category": "product-research",
+      "difficulty": "hard",
+      "goal": "Ga naar books.toscrape.com, klik op het eerste boek op de homepage. Zodra je op de productpagina staat: gebruik extract ZONDER ref (geen ref= veld) om de volledige pagina te lezen. Geef de titel en een samenvatting van de beschrijving in 2 zinnen.",
+      "verdict": "pass",
+      "score": 1,
+      "status": "klaar",
+      "summary": "**Titel:** A Light in the Attic\n\n**Samenvatting:** Het is een klassieke bundel van poëzie en tekeningen van Shel Silverstein die zijn 20-jarig jubileum viert met deze speciale editie. Silversteins humoristische en creatieve verzen vermaken zowel volwassenen als kinderen, met ritmische woorden die doen lachen en glimlachen.",
+      "steps": 2,
+      "durationMs": 13560,
+      "matchedKeywords": [
+        "Light"
+      ]
+    },
+    {
+      "id": "qt-001",
+      "category": "content-extraction",
+      "difficulty": "easy",
+      "goal": "Ga naar quotes.toscrape.com en geef me de eerste quote die je ziet inclusief de naam van de auteur.",
+      "verdict": "pass",
+      "score": 1,
+      "status": "klaar",
+      "summary": "“The world as we have created it is a process of our thinking. It cannot be changed without changing our thinking.” — Albert Einstein",
+      "steps": 1,
+      "durationMs": 2119,
+      "matchedKeywords": [
+        "Einstein"
+      ]
+    },
+    {
+      "id": "qt-002",
+      "category": "content-extraction",
+      "difficulty": "easy",
+      "goal": "Ga naar quotes.toscrape.com en geef me alle auteursnamen die op de eerste pagina vermeld staan. Lijst ze op.",
+      "verdict": "pass",
+      "score": 1,
+      "status": "klaar",
+      "summary": "De auteurs op pagina 1 van quotes.toscrape.com zijn:\n1. Albert Einstein\n2. J.K. Rowling\n3. Albert Einstein\n4. Jane Austen\n5. Marilyn Monroe\n6. Albert Einstein\n7. André Gide\n8. Thomas A. Edison\n9. Eleanor Roosevelt\n10. Steve Martin",
+      "steps": 1,
+      "durationMs": 4519,
+      "matchedKeywords": [
+        "Einstein",
+        "Austen",
+        "Rowling"
+      ]
+    },
+    {
+      "id": "qt-003",
+      "category": "content-extraction",
+      "difficulty": "easy",
+      "goal": "Ga naar quotes.toscrape.com en geef me de top 5 meest gebruikte tags die rechts op de pagina staan.",
+      "verdict": "pass",
+      "score": 1,
+      "status": "klaar",
+      "summary": "De tags die rechts op de pagina staan zijn (alfabetisch): abilities, adulthood, aliteracy, be-yourself, books, change, choices, classic, deep-thoughts, edison, failure, friends, friendship, humor, inspirational, life, live, love, miracle, miracles, misattributed-eleanor-roosevelt, obvious, paraphrased, reading, simile, success, thinking, value, world.\n\nOp deze pagina is geen tag-tellergedeelte aanwezig — er wordt geen 'Top Tags' of 'Popular Tags' blok getoond. De site quotes.toscrape.com toont tags alleen als links bij individuele citaten, niet als een ranglijst met aantallen. Om de meest gebruikte tags te bepalen zou de hele site (meerdere pagina's) gescrapet moeten worden.",
+      "steps": 2,
+      "durationMs": 9299,
+      "matchedKeywords": [
+        "love",
+        "life",
+        "inspirational"
+      ]
+    },
+    {
+      "id": "qt-004",
+      "category": "content-extraction",
+      "difficulty": "medium",
+      "goal": "Ga naar quotes.toscrape.com en navigeer naar de pagina met quotes getagd als 'love'. Geef me de eerste quote op die pagina.",
+      "verdict": "pass",
+      "score": 1,
+      "status": "klaar",
+      "summary": "De eerste quote op de 'love' pagina is:\n\n\"It is better to be hated for what you are than to be loved for what you are not.\"\n— André Gide\n\nTags: life, love",
+      "steps": 2,
+      "durationMs": 27847,
+      "matchedKeywords": [
+        "hated"
+      ]
+    }
+  ]
+}
