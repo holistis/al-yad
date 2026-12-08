@@ -1,23 +1,97 @@
-# Yad (يد), self-hostable, privacy-first AI browser automation agent
+<p align="center">
+  <img src="packages/extension/public/icons/icon-128.png" alt="Yad logo" width="96" height="96">
+</p>
 
-[![CI](https://github.com/holistis/al-yad/actions/workflows/ci.yml/badge.svg)](https://github.com/holistis/al-yad/actions/workflows/ci.yml)
-[![npm](https://img.shields.io/npm/v/yadagent?label=npm)](https://www.npmjs.com/package/yadagent)
-[![npm downloads](https://img.shields.io/npm/dm/yadagent?label=downloads%2Fmonth)](https://www.npmjs.com/package/yadagent)
-[![Chrome Web Store users](https://img.shields.io/chrome-web-store/users/dacfhekkemkiikecbjffmbdcohddodea?label=installs)](https://chromewebstore.google.com/detail/dacfhekkemkiikecbjffmbdcohddodea)
-[![Chrome Web Store version](https://img.shields.io/chrome-web-store/v/dacfhekkemkiikecbjffmbdcohddodea?label=store%20version)](https://chromewebstore.google.com/detail/dacfhekkemkiikecbjffmbdcohddodea)
-[![stars](https://img.shields.io/github/stars/holistis/al-yad?label=stars)](https://github.com/holistis/al-yad/stargazers)
-[![forks](https://img.shields.io/github/forks/holistis/al-yad?label=forks)](https://github.com/holistis/al-yad/forks)
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+<h1 align="center">Yad (يد)</h1>
 
-Built by [Abdellah Ouadoudi](https://github.com/holistis)
+<h3 align="center">Your own hand in the browser.</h3>
 
-## Website / homepage / live URL
+<p align="center">
+  A free, open-source, privacy-first AI agent that does tasks on websites for you.<br>
+  It clicks and types in your own logged-in Chrome or Brave, and you stay in control.
+</p>
 
-- **The YAD website (live landing page): https://yadagent.com**, own domain, purchased 2026-08-25, migrated live 2026-08-26. Also live in Dutch as a second language, every page has an `-nl` counterpart (for example `/yad-nl`, `/yad-business-nl`). Served from the same server as before (nginx vhost proxies `/` to the `/yad` route on the x402 server). The old https://wazir-x402.duckdns.org/yad URL still works and serves the same content, but yadagent.com is now the canonical one.
-- **Chrome Web Store listing** (install page): https://chromewebstore.google.com/detail/dacfhekkemkiikecbjffmbdcohddodea, live and installable today.
-- **Microsoft Edge Add-ons**: submitted 2026-08-26.
-- **Brave**: supported today, no separate submission needed. Brave installs the same Chrome Web Store extension directly, verified working via a real native-messaging handshake test, not assumed.
-- Landing page source lives in `site/index.html`; the deployed copy lives at `/app/euler-liquidator/data/yad-landing.html` on the server. nginx config for the domain: `/etc/nginx/sites-available/yadagent` on the Hetzner box.
+<p align="center">
+  <a href="https://chromewebstore.google.com/detail/dacfhekkemkiikecbjffmbdcohddodea"><b>Get Yad on the Chrome Web Store</b></a>
+  &nbsp;|&nbsp;
+  <a href="https://yadagent.com"><b>yadagent.com</b></a>
+  &nbsp;|&nbsp;
+  <a href="https://yadagent.com/yad-invoice-demo-en.mp4">Watch the demo</a>
+  &nbsp;|&nbsp;
+  <a href="https://www.npmjs.com/package/yadagent">npm</a>
+</p>
+
+<p align="center">
+  <a href="https://yadagent.com"><img alt="Website: yadagent.com" src="https://img.shields.io/badge/website-yadagent.com-1F4FD1"></a>
+  <a href="https://chromewebstore.google.com/detail/dacfhekkemkiikecbjffmbdcohddodea"><img alt="Chrome Web Store version" src="https://img.shields.io/chrome-web-store/v/dacfhekkemkiikecbjffmbdcohddodea?label=Chrome%20Web%20Store"></a>
+  <a href="https://www.npmjs.com/package/yadagent"><img alt="npm version" src="https://img.shields.io/npm/v/yadagent?label=npm"></a>
+  <a href="https://github.com/holistis/al-yad/actions/workflows/ci.yml"><img alt="CI status" src="https://github.com/holistis/al-yad/actions/workflows/ci.yml/badge.svg"></a>
+  <a href="LICENSE"><img alt="MIT licence" src="https://img.shields.io/badge/license-MIT-2EA043"></a>
+</p>
+
+<p align="center">
+  <img src="docs/winkelplaatjes/yad-3-klaar-met-resultaat.png" alt="The Yad side panel next to a demo supplier portal. Yad has fetched six invoices from 2026, reports 1,598.65 euro in total and points out the one that is still open." width="880">
+</p>
+<p align="center"><sub>A demo supplier portal with made-up invoices. Task: fetch all invoices from 2026 and save them to my downloads folder. The panel is shown in Dutch, Yad also speaks English.</sub></p>
+
+## Why people pick Yad
+
+- <b>It works where you already are.</b> Yad uses your real, logged-in browser. No new accounts and no copied logins. Your cookies and sessions stay on your computer.
+- <b>It finishes the job.</b> It plans the steps, acts, checks the result and recovers when it gets stuck, with a cap so it never loops forever. A task it has solved before replays from a 7-day cache with no model calls.
+- <b>It reads pages lightly.</b> Accessibility-tree snapshots instead of screenshots, so a task needs far fewer tokens. It also understands dropdowns and listboxes, reads open shadow DOM and clicks with real, trusted mouse events.
+- <b>Safety lives in code, not in a prompt.</b> Paying, ordering, checking out and deleting are never executed. Irreversible actions ask you first, even in autonomous mode. A scope guard stops it from being steered to another site, and a spend guard caps what a run can cost.
+- <b>Free to start.</b> Free model providers, a local Ollama, or your own key. Your API key is encrypted on your device. A paid fallback exists only if you switch it on.
+- <b>Open and checkable.</b> MIT licence, releases built in CI, and a benchmark whose tasks and raw results are in this repository.
+- <b>Other tools can drive it.</b> [`yad-agent-mcp`](https://www.npmjs.com/package/yad-agent-mcp) is an MCP server that lets Claude Code, Cursor and similar tools use Yad as their browser.
+
+### What it is good at
+
+These are the kinds of tasks in our benchmark.
+
+- Fetching documents from a portal you are logged in to, such as invoices (shown above).
+- Researching products on a shop: find, compare and rank.
+- Pulling the key content out of long pages.
+- Looking up the latest headlines on news sites.
+
+## Get started in three steps
+
+1. <b>Add the extension.</b> Install Yad from the [Chrome Web Store](https://chromewebstore.google.com/detail/dacfhekkemkiikecbjffmbdcohddodea). It is free and works in Chrome and Brave.
+2. <b>Run the companion.</b> Download the small companion app from [yadagent.com](https://yadagent.com) and run it once, or run `npx yadagent pair`. It connects itself from then on. Windows only for now, see Good to know.
+3. <b>Type a task.</b> Open the side panel, say what you want and watch it work.
+
+## Proof, not promises
+
+We measured Yad against browser-use on the same 12 tasks, with free models, one run each, on 29 August 2026.
+
+| | Yad | browser-use |
+|---|---|---|
+| Fully correct | 11 of 12 | 12 of 12 by our keyword scoring, but one answer was wrong |
+| Average steps per task | 1.5 | 3.25 |
+| Average time per task | 10.9 s | 21.9 s |
+
+On the one task where the answer was drawn as star icons, Yad said it could not confirm the answer from the page text instead of guessing. browser-use answered with confidence, and it was wrong. This is a small sample scored by us, so read the caveats under [Benchmark](#benchmark) before you quote it. Every run is published in [docs/benchmark](docs/benchmark), including the ones that went wrong on our side.
+
+We also attacked our own code. Our adversarial re-audit in September 2026 found 23 confirmed issues. The five critical and high ones were fixed first and the rest followed. That was our own review, not an independent audit.
+
+### Do not take our word for it
+
+| What you can check | Where |
+|---|---|
+| The code | This repository, MIT licence |
+| The releases | `yadagent` is published from CI with npm provenance, see the [package](https://www.npmjs.com/package/yadagent) |
+| The security process | [SECURITY.md](SECURITY.md), plus dependency updates, code scanning and an SBOM in CI |
+| The licences of what we depend on | [LICENSES.md](LICENSES.md), checked on every push |
+| The benchmark | Task files in `data/`, the scoring script in `scripts/`, and the raw results in [docs/benchmark](docs/benchmark) |
+
+## Good to know
+
+- The companion is Windows only today. macOS and Linux are open tasks, see [CONTRIBUTING.md](CONTRIBUTING.md). `npx yadagent serve` runs on any system in standalone mode, with a headless browser and your own Ollama.
+- Chrome and Brave work today. Edge: submitted to Edge Add-ons on 2026-08-26. Firefox and Safari are not built.
+- The model you choose sees the page content a task needs. A local Ollama keeps everything on your machine.
+- Windows may warn that the companion installer is "not commonly downloaded". It is a small open-source tool without a paid signing certificate. Read the source first if you like.
+- Yad is young: version 0.1.x, one maintainer and a small benchmark. We say so instead of hiding it.
+
+## How it fits together
 
 **Yad** ("the hand" in Arabic) is a thin Chrome extension (the Hand) controlled by a locally hosted brain (the Companion). It works inside the user's real, logged-in browser session, learns a task once, and then repeats it deterministically at near-zero cost.
 
@@ -25,19 +99,15 @@ Yad is two separate installs, on purpose. Part A, the extension, from the [Chrom
 
 **Second account / second profile, run side by side.** `YAD_INSTANCE=<name> YAD_PORT=<port>` on setup registers a second, fully independent companion (its own native-messaging host, its own port, its own data files), so a second Chrome profile can pair with it without ever touching the first instance's tabs or session. Point the second profile's extension at it under Settings → Advanced. Without those env vars, nothing changes for a single-instance setup.
 
-## What Yad does today
+## Links
 
-Each point below is something the code does now. The dated build log is in [docs/MIJLPALEN.md](docs/MIJLPALEN.md).
+- Website, in English and Dutch: [yadagent.com](https://yadagent.com)
+- Chrome Web Store: [install Yad](https://chromewebstore.google.com/detail/dacfhekkemkiikecbjffmbdcohddodea)
+- npm: [yadagent](https://www.npmjs.com/package/yadagent) and [yad-agent-mcp](https://www.npmjs.com/package/yad-agent-mcp)
+- Security writeup: [yadagent.com/yad-security](https://yadagent.com/yad-security)
+- Dated build log: [docs/MIJLPALEN.md](docs/MIJLPALEN.md)
 
-- **Works in your own, logged-in browser.** Install the extension from the Chrome Web Store (Chrome and Brave) and pair it with the companion, or let the companion attach to a Chrome you already run over CDP. Cookies and sessions stay on your machine and the API key is encrypted on your device.
-- **Plans, acts, checks and recovers.** A multi-step loop with guards against drifting from the goal, making no progress, or extracting in circles. When it gets stuck it asks for a recovery plan, capped so it cannot ask forever. A task it has solved before replays from a 7-day action cache with no model calls.
-- **Reads pages compactly.** Accessibility-tree snapshots instead of screenshots, so it needs far fewer tokens, and it understands dropdowns and listboxes. It reads open shadow DOM, looks inside frames in standalone mode, and clicks with real, trusted mouse events over CDP.
-- **Safety is enforced in code, not in the prompt.** Only http and https; paying, ordering, checking out and deleting are never executed (Dutch and English checkout paths included); irreversible actions need your confirmation even in autonomous mode; a scope guard stops an agent from being steered to another origin, proven with a live adversarial test; a spend guard caps what a run can cost; the local API needs a token.
-- **Free models first, yours if you want.** A provider pool with a circuit breaker, free providers and a local Ollama. A paid fallback exists only if you switch it on.
-- **Other agents can drive it.** [`yad-agent-mcp`](https://www.npmjs.com/package/yad-agent-mcp) is an MCP server that lets Claude Code, Cursor and similar tools use Yad as their browser.
-- **Releases you can check.** `yadagent` is published from CI with npm provenance, and the repository has a security policy, dependency updates, code scanning and an SBOM. Our own adversarial re-audit in September 2026 found 23 confirmed issues: the five critical and high ones were fixed first and the rest followed (our own review, not an independent audit).
-
-**Measured on 29 August 2026**, 12 tasks, free models, one run each: **Yad 11/12 fully correct, 1 partial, 0 failed, 1.5 steps and 10.9 s per task on average.** browser-use on the same tasks: 12/12 by our keyword scoring, 3.25 steps and 21.9 s per task, with one confidently wrong answer. Small sample, our own scoring: read the caveats under [Benchmark](#benchmark) before quoting it.
+<p align="center">Built by <a href="https://github.com/holistis">Abdellah Ouadoudi</a></p>
 
 ## Benchmark
 
@@ -183,7 +253,7 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) for setup, package layout, and what's gen
 
 ## If you are running this
 
-For most of this project's life there was no counter anywhere that could show whether anyone was actually using it. That is fixed now, badges above, and I would genuinely like to know.
+I would genuinely like to know whether Yad is useful to you.
 
 I am working on this continuously: the extension, the companion, both operating modes. If Yad is doing its job for you, a star or a review on the Chrome Web Store tells me that in a way I can actually see, and it is the thing that tells me where to spend the next round of work.
 
