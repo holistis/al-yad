@@ -42,9 +42,9 @@
     "deploy-server": "bash scripts/deploy-server.sh"
   },
   "devDependencies": {
-    "marked": "^18.4.0",
+    "marked": "^18.4.1",
     "tsx": "^4.23.15",
-    "turbo": "^2.11.13",
+    "turbo": "^2.11.14",
     "typescript": "^7.0.2"
   }
 }
