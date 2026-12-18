@@ -51,7 +51,7 @@ const MIME_TYPES: Record<string, string> = {
   ".odt": "application/vnd.oasis.opendocument.text",
 };
 
-type RequestType = "REQUEST_SNAPSHOT" | "ACT" | "REQUEST_CONFIRM" | "INJECT_COOKIES" | "INJECT_LOCALSTORAGE" | "REQUEST_SCREENSHOT" | "CDP_COMMAND";
+type RequestType = "REQUEST_SNAPSHOT" | "ACT" | "REQUEST_CONFIRM" | "REQUEST_TAKEOVER" | "INJECT_COOKIES" | "INJECT_LOCALSTORAGE" | "REQUEST_SCREENSHOT" | "CDP_COMMAND";
 
 function statusToOutcome(status: string): RunHistoryEntry["outcome"] {
   if (status === "klaar") return "success";
@@ -725,6 +725,28 @@ export class BrainSession implements HandBridge {
       (err: Error) => {
         if (err.message.includes("time-out")) {
           this.log("confirm: geen antwoord binnen 120s — behandeld als geweigerd");
+        }
+        return false; // fail-closed
+      },
+    );
+  }
+
+  /**
+   * Geeft het browserscherm aan de mens: iets dat alleen een mens kan oplossen
+   * (vermoede captcha/blokkade), geen ja/nee-vraag over één actie. Ruimere timeout
+   * dan requestConfirm — handmatig een puzzel oplossen duurt langer dan een klik.
+   * Bij time-out: fail-closed (false), run stopt zoals voorheen.
+   */
+  requestTakeover(reason: string): Promise<boolean> {
+    return this.request<{ resolved: boolean }>(
+      "REQUEST_TAKEOVER",
+      { reason },
+      600_000,
+    ).then(
+      (p) => p.resolved,
+      (err: Error) => {
+        if (err.message.includes("time-out")) {
+          this.log("takeover: geen antwoord binnen 10 minuten — behandeld als niet opgelost");
         }
         return false; // fail-closed
       },

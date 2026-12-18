@@ -39,6 +39,7 @@ const STRINGS = {
     pasteHint: "Of plak een afbeelding (Ctrl+V)",
     copyBtn: "Kopieer", copiedBtn: "Gekopieerd ✓",
     confirmYes: "Goedkeuren", confirmNo: "Weigeren",
+    takeoverDone: "Klaar, ga door", takeoverStop: "Stop de taak",
     savePrompt: "Taak geslaagd — bewaar als snelkoppeling?",
     saveNamePh: "Naam (bv. LinkedIn vacatures)", saveOk: "Bewaar", saveSkip: "Overslaan",
     savedTasks: "Opgeslagen taken", historyTitle: "Geschiedenis",
@@ -112,6 +113,7 @@ const STRINGS = {
     startTitle: "Taak starten",
     attachUnreadable: "niet leesbaar. Exporteer je CV als .txt (Word, Opslaan als, Tekst).",
     confirmFallback: "Bevestig deze actie",
+    takeoverFallback: "Yad loopt vast — los dit zelf op in het browserscherm",
     statsTotal: "totaal", statsAborted: "of afgebroken", statsPerRun: "per run",
     scanLooking: "Bezig met kijken…",
     scanOnlyWebpage: "Dit werkt alleen op een gewone webpagina. Ga eerst naar een site.",
@@ -140,6 +142,7 @@ const STRINGS = {
     pasteHint: "Or paste an image (Ctrl+V)",
     copyBtn: "Copy", copiedBtn: "Copied ✓",
     confirmYes: "Approve", confirmNo: "Reject",
+    takeoverDone: "Done, continue", takeoverStop: "Stop the task",
     savePrompt: "Task completed — save as shortcut?",
     saveNamePh: "Name (e.g. LinkedIn jobs)", saveOk: "Save", saveSkip: "Skip",
     savedTasks: "Saved tasks", historyTitle: "History",
@@ -213,6 +216,7 @@ const STRINGS = {
     startTitle: "Start task",
     attachUnreadable: "not readable. Export your CV as .txt (Word, Save as, Text).",
     confirmFallback: "Confirm this action",
+    takeoverFallback: "Yad is stuck — resolve this yourself in the browser",
     statsTotal: "total", statsAborted: "or aborted", statsPerRun: "per run",
     scanLooking: "Looking…",
     scanOnlyWebpage: "This only works on a normal web page. Go to a site first.",
@@ -438,6 +442,7 @@ function renderConn(status: "verbonden" | "verbinden" | "verbroken"): void {
 
 let typingEl: HTMLElement | null = null;
 let confirmEl: HTMLElement | null = null;
+let takeoverEl: HTMLElement | null = null;
 
 function showTyping(): void {
   if (typingEl) return;
@@ -452,6 +457,7 @@ function showTyping(): void {
 function hideTyping(): void { typingEl?.remove(); typingEl = null; }
 
 function hideConfirm(): void { confirmEl?.remove(); confirmEl = null; }
+function hideTakeover(): void { takeoverEl?.remove(); takeoverEl = null; }
 
 // ---- Run state ----
 
@@ -624,6 +630,41 @@ function showConfirm(id: string, action: unknown, reason: string): void {
   getChat().append(el);
   scrollChat();
   confirmEl = el;
+}
+
+/**
+ * Overname-melding: anders dan showConfirm (ja/nee op ÉÉN actie) is dit een
+ * open pauze — de mens doet zelf meerdere stappen in het zichtbare browserscherm
+ * (bv. een captcha oplossen) en meldt pas daarna dat hij klaar is.
+ */
+function showTakeover(id: string, reason: string): void {
+  hideTakeover();
+  const el = document.createElement("div");
+  el.className = "takeover-bubble";
+  const p = document.createElement("div");
+  p.style.marginBottom = "4px";
+  p.textContent = reason || t("takeoverFallback");
+  const btns = document.createElement("div");
+  btns.className = "takeover-btns";
+  const done = document.createElement("button");
+  done.type = "button";
+  done.className = "tdone";
+  done.textContent = t("takeoverDone");
+  const stop = document.createElement("button");
+  stop.type = "button";
+  stop.className = "tstop";
+  stop.textContent = t("takeoverStop");
+  const respond = (resolved: boolean): void => {
+    void chrome.runtime.sendMessage({ type: "YAD_TAKEOVER_RESPONSE", id, resolved });
+    hideTakeover();
+  };
+  done.onclick = (): void => respond(true);
+  stop.onclick = (): void => respond(false);
+  btns.append(done, stop);
+  el.append(p, btns);
+  getChat().append(el);
+  scrollChat();
+  takeoverEl = el;
 }
 
 // ---- Attachments ----
@@ -1353,6 +1394,10 @@ function startApp(): void {
       showConfirm(msg.id, msg.action, msg.reason ?? t("confirmFallback"));
     else if (msg?.type === "YAD_CONFIRM_EXPIRED")
       hideConfirm();
+    else if (msg?.type === "YAD_TAKEOVER_REQUEST" && msg.id)
+      showTakeover(msg.id, msg.reason ?? t("takeoverFallback"));
+    else if (msg?.type === "YAD_TAKEOVER_EXPIRED")
+      hideTakeover();
     else if (msg?.type === "YAD_COMPANION_CONFIG" && Array.isArray(msg.activeProviders)) {
       companionActiveProviders = msg.activeProviders;
       const settingsPanel = document.getElementById("tab-instellingen");

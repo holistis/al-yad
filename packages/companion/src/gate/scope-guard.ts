@@ -139,6 +139,10 @@ export class ScopeGuard implements HandBridge {
     return this.inner.requestConfirm(action, reason);
   }
 
+  async requestTakeover(reason: string): Promise<boolean> {
+    return (await this.inner.requestTakeover?.(reason)) ?? false;
+  }
+
   update(u: { status: RunStatus; step?: number; message: string; action?: Action }): void {
     this.inner.update(u);
   }
