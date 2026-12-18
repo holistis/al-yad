@@ -283,6 +283,17 @@
       .confirm-btns .cyes { background: var(--seal); color: var(--ink-0); font-weight: 600; }
       .confirm-btns .cno { background: var(--ink-3); color: var(--text-dim); }
 
+      /* Takeover bubble — open pauze, mens doet zelf meerdere stappen in de browser */
+      .takeover-bubble {
+        align-self: flex-start; max-width: 92%; padding: 10px 12px;
+        background: var(--ink-2); border: 1px solid var(--seal); border-left: 3px solid var(--seal);
+        border-radius: 10px; border-bottom-left-radius: 3px; font-size: 13px; color: var(--text);
+      }
+      .takeover-btns { display: flex; gap: 6px; margin-top: 8px; }
+      .takeover-btns button { font: inherit; font-size: 12px; padding: 5px 12px; border: none; border-radius: 6px; cursor: pointer; }
+      .takeover-btns .tdone { background: var(--seal); color: var(--ink-0); font-weight: 600; }
+      .takeover-btns .tstop { background: var(--ink-3); color: var(--text-dim); }
+
       /* Bewaar-form (above input) */
       #bewaar-form {
         flex-shrink: 0; padding: 7px 12px;

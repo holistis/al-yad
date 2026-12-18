@@ -60,6 +60,8 @@ export interface HandPayloads {
   ACT_RESULT: ActResult;
   /** antwoord op REQUEST_CONFIRM */
   CONFIRM_RESULT: { approved: boolean };
+  /** antwoord op REQUEST_TAKEOVER */
+  TAKEOVER_RESULT: { resolved: boolean };
   /** breek de lopende run af (bv. de run-tab is gesloten) */
   ABORT_RUN: { reason: string };
   /** live configuratie-update vanuit de instellingen (sleutels, gedrag) */
@@ -168,6 +170,12 @@ export interface BrainPayloads {
   ACT: { action: Action };
   /** vraag de gebruiker om bevestiging voor een schrijf-/onomkeerbare actie */
   REQUEST_CONFIRM: { action: Action; reason: string };
+  /**
+   * Geef het browserscherm aan de mens: de agent liep vast op iets dat alleen een mens
+   * kan oplossen (vermoede captcha/blokkade). De mens lost het zelf op in het zichtbare
+   * scherm en meldt daarna "klaar"; dit is GEEN ja/nee-vraag over één actie.
+   */
+  REQUEST_TAKEOVER: { reason: string };
   /** voortgang naar de sidepanel */
   RUN_UPDATE: { status: RunStatus; step?: number; message: string; action?: Action };
   /** welke providers zijn actief in de companion-pool (na (her)bouw) */

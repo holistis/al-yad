@@ -922,3 +922,69 @@ describe("AgentLoop — RunRecord-getters", () => {
     expect(hand.acts).toHaveLength(1); // de tweede, al-gebufferde actie mag niet meer lopen
   });
 });
+
+// ── Overname: consecutive-act-failures geeft het scherm aan de mens ──────────
+//
+// 3 VERSCHILLENDE acties (geen twee identiek achter elkaar, anders vangt de
+// repeat-detector het eerder af) die elk mislukken → consecutive-act-failures
+// → escalateOrStop zonder onStuck → "give-up". Zonder requestTakeover blijft
+// het bestaande gedrag (gestopt) ongewijzigd; mét requestTakeover krijgt de
+// mens eerst de kans om het zelf op te lossen voor de run alsnog stopt.
+describe("AgentLoop — overname bij consecutive-act-failures", () => {
+  class AlwaysFailClickHand extends MockHand {
+    takeoverCalls = 0;
+    takeoverReturn = false;
+    override async act(a: Action): Promise<ActResult> {
+      if (a.kind === "click") return { ok: false, detail: "element niet klikbaar" };
+      return super.act(a);
+    }
+    override async requestTakeover(_reason: string): Promise<boolean> {
+      this.takeoverCalls++;
+      return this.takeoverReturn;
+    }
+  }
+
+  const threeDistinctFailingClicks = [
+    '{"kind":"click","ref":"e1"}',
+    '{"kind":"click","ref":"e2"}',
+    '{"kind":"click","ref":"e1"}',
+  ];
+
+  it("zonder requestTakeover: bestaand gedrag ongewijzigd (gestopt)", async () => {
+    class NoTakeoverHand extends MockHand {
+      override async act(a: Action): Promise<ActResult> {
+        if (a.kind === "click") return { ok: false, detail: "element niet klikbaar" };
+        return super.act(a);
+      }
+    }
+    const hand = new NoTakeoverHand();
+    const router = new MockRouter(threeDistinctFailingClicks);
+    const loop = new AgentLoop(router, hand, { sleep: noSleep });
+    const out = await loop.run("klik door een blokkade heen");
+    expect(out.status).toBe("gestopt");
+    expect(loop.lastStuckSignalId).toBe("consecutive-act-failures");
+  });
+
+  it("requestTakeover true: run gaat door in plaats van te stoppen", async () => {
+    const hand = new AlwaysFailClickHand();
+    hand.takeoverReturn = true;
+    const router = new MockRouter([
+      ...threeDistinctFailingClicks,
+      `{"kind":"finish","summary":"klaar na zelf opgelost",${ALWAYS_TRUE_DONE}}`,
+    ]);
+    const loop = new AgentLoop(router, hand, { sleep: noSleep });
+    const out = await loop.run("klik door een blokkade heen");
+    expect(hand.takeoverCalls).toBe(1);
+    expect(out.status).toBe("klaar");
+  });
+
+  it("requestTakeover false: run stopt alsnog, maar overname is wel aangeboden", async () => {
+    const hand = new AlwaysFailClickHand();
+    hand.takeoverReturn = false;
+    const router = new MockRouter(threeDistinctFailingClicks);
+    const loop = new AgentLoop(router, hand, { sleep: noSleep });
+    const out = await loop.run("klik door een blokkade heen");
+    expect(hand.takeoverCalls).toBe(1);
+    expect(out.status).toBe("gestopt");
+  });
+});

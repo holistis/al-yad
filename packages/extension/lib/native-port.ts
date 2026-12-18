@@ -28,6 +28,7 @@ const HEARTBEAT_MS = 20_000;
 const PONG_TIMEOUT_MS = 60_000;
 const MAX_BACKOFF_MS = 30_000;
 const CONFIRM_TIMEOUT_MS = 25_000; // iets korter dan de companion-timeout (30s)
+const TAKEOVER_TIMEOUT_MS = 590_000; // iets korter dan de companion-timeout (10 min) — mens lost zelf een blokkade op
 const CONTENT_SCRIPT = "content-scripts/content.js";
 
 export type ConnStatus = "verbonden" | "verbinden" | "verbroken";
@@ -46,6 +47,8 @@ let spaJustNavigated = false;           // SPA pushState gedetecteerd → extra 
 let runInProgress = false;
 const confirmPending = new Set<string>();
 const confirmTimers = new Map<string, ReturnType<typeof setTimeout>>();
+const takeoverPending = new Set<string>();
+const takeoverTimers = new Map<string, ReturnType<typeof setTimeout>>();
 
 /**
  * Taal voor de meldingen die de gebruiker in het side-panel ziet (run-status en
@@ -224,6 +227,9 @@ function endRun(): void {
   for (const t of confirmTimers.values()) clearTimeout(t);
   confirmTimers.clear();
   confirmPending.clear();
+  for (const t of takeoverTimers.values()) clearTimeout(t);
+  takeoverTimers.clear();
+  takeoverPending.clear();
 }
 
 /**
@@ -326,6 +332,12 @@ export function startNativePort(): void {
         if (typeof msg.id === "string" && confirmPending.has(msg.id)) {
           clearConfirm(msg.id);
           replyToBrain("CONFIRM_RESULT", { approved: Boolean(msg.approved) }, msg.id);
+        }
+        return undefined;
+      case "YAD_TAKEOVER_RESPONSE":
+        if (typeof msg.id === "string" && takeoverPending.has(msg.id)) {
+          clearTakeover(msg.id);
+          replyToBrain("TAKEOVER_RESULT", { resolved: Boolean(msg.resolved) }, msg.id);
         }
         return undefined;
       case "YAD_UPDATE_CONFIG":
@@ -524,7 +536,7 @@ function connect(): void {
 }
 
 function replyToBrain(
-  type: "SNAPSHOT_RESULT" | "ACT_RESULT" | "CONFIRM_RESULT" | "INJECT_COOKIES_RESULT" | "INJECT_LOCALSTORAGE_RESULT" | "NAVIGATE_RESULT" | "SCREENSHOT_RESULT" | "CDP_RESULT" | "ADOPT_TAB_RESULT",
+  type: "SNAPSHOT_RESULT" | "ACT_RESULT" | "CONFIRM_RESULT" | "TAKEOVER_RESULT" | "INJECT_COOKIES_RESULT" | "INJECT_LOCALSTORAGE_RESULT" | "NAVIGATE_RESULT" | "SCREENSHOT_RESULT" | "CDP_RESULT" | "ADOPT_TAB_RESULT",
   payload: object,
   correlationId: string,
 ): void {
@@ -537,6 +549,13 @@ function clearConfirm(id: string): void {
   if (t) clearTimeout(t);
   confirmTimers.delete(id);
   confirmPending.delete(id);
+}
+
+function clearTakeover(id: string): void {
+  const t = takeoverTimers.get(id);
+  if (t) clearTimeout(t);
+  takeoverTimers.delete(id);
+  takeoverPending.delete(id);
 }
 
 function onMessage(raw: unknown): void {
@@ -576,6 +595,20 @@ function onMessage(raw: unknown): void {
       }, CONFIRM_TIMEOUT_MS);
       confirmTimers.set(raw.id, timer);
       toSidepanel({ type: "YAD_CONFIRM_REQUEST", id: raw.id, action: p.action, reason: p.reason });
+      break;
+    }
+    case "REQUEST_TAKEOVER": {
+      const p = raw.payload as { reason: string };
+      takeoverPending.add(raw.id);
+      const timer = setTimeout(() => {
+        if (takeoverPending.has(raw.id)) {
+          clearTakeover(raw.id);
+          toSidepanel({ type: "YAD_TAKEOVER_EXPIRED", id: raw.id });
+          // NIET automatisch als opgelost markeren; de companion verloopt vanzelf.
+        }
+      }, TAKEOVER_TIMEOUT_MS);
+      takeoverTimers.set(raw.id, timer);
+      toSidepanel({ type: "YAD_TAKEOVER_REQUEST", id: raw.id, reason: p.reason });
       break;
     }
     case "RUN_UPDATE": {

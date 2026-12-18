@@ -99,6 +99,12 @@ export interface HandBridge {
   requestScreenshot(): Promise<string | null>;
   act(action: Action): Promise<ActResult>;
   requestConfirm(action: Action, reason: string): Promise<boolean>;
+  /**
+   * Optioneel: geef het browserscherm aan de mens bij een vermoede captcha/blokkade,
+   * zodat die het zelf oplost (meerdere handmatige stappen) voor de loop doorgaat.
+   * Niet geïmplementeerd → terugval op het bestaande give-up-gedrag (ongewijzigd).
+   */
+  requestTakeover?(reason: string): Promise<boolean>;
   update(u: { status: RunStatus; step?: number; message: string; action?: Action }): void;
 }
 
@@ -1420,8 +1426,30 @@ export class AgentLoop {
             reset: () => { consecutiveActFailures = 0; },
           });
           if (r === "give-up") {
-            this.hand.update({ status: "gestopt", step, message: "Run gestopt — browser weigerde 3 acties, geen herstelplan." });
-            return { status: "gestopt", steps: step };
+            const resolved = this.hand.requestTakeover
+              ? await (async () => {
+                  this.hand.update({
+                    status: "hulp-nodig",
+                    step,
+                    message: "Geen automatisch herstelplan — browserscherm teruggegeven, los het zelf op.",
+                    action,
+                  });
+                  return this.hand.requestTakeover!(
+                    "Browser weigert acties (DOM-drift/modal/captcha?). Los dit zelf op in het browserscherm en meld daarna of je klaar bent.",
+                  );
+                })()
+              : false;
+            if (resolved) {
+              // Zelfde opschoning als een "recovered"-escalatie: tellers reset, plan
+              // weg zodat de volgende iteratie een verse schermopname opvraagt en
+              // opnieuw plant vanaf de staat die de mens heeft achtergelaten.
+              consecutiveActFailures = 0;
+              this.currentPlan = [];
+              this.hand.update({ status: "bezig", step, message: "Zelf opgelost — verdergaan met een verse schermopname." });
+            } else {
+              this.hand.update({ status: "gestopt", step, message: "Run gestopt — browser weigerde 3 acties, geen herstelplan." });
+              return { status: "gestopt", steps: step };
+            }
           }
         }
       }
