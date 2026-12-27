@@ -8,7 +8,10 @@
  * happened once while building this package: a bundled file computing a path
  * back into a monorepo layout that no longer exists once packaged.
  */
-import { existsSync, readFileSync } from "node:fs";
+import { spawn } from "node:child_process";
+import { existsSync, mkdtempSync, readFileSync } from "node:fs";
+import { builtinModules } from "node:module";
+import { tmpdir } from "node:os";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -57,6 +60,45 @@ check("LICENSE exists", existsSync(join(PKG_ROOT, "LICENSE")));
 
 const cli = readFileSync(join(PKG_ROOT, "bin", "yadagent.js"), "utf8");
 check("CLI refuses to start serve without OLLAMA_BASE_URL", /OLLAMA_BASE_URL/.test(cli) && /process\.exit\(1\)/.test(cli));
+
+// Everything a bundle imports from outside itself has to come with the install. 0.1.2 shipped
+// serve.js importing playwright without declaring it, so `npx yadagent serve` could not start.
+const declared = new Set(Object.keys(pkgJson.dependencies || {}));
+for (const f of ["pair-host.js", "serve.js", "setup-host.js"]) {
+  const code = readFileSync(join(DIST, f), "utf8");
+  const imported = new Set(
+    [...code.matchAll(/^\s*import\s[^;"']*?["']([^"']+)["'];?\s*$|^\s*import\s*\{[^}]*\}\s*from\s*["']([^"']+)["']/gm)]
+      .map((m) => m[1] ?? m[2])
+      .filter((s) => !s.startsWith("node:") && !s.startsWith(".") && !builtinModules.includes(s))
+      .map((s) => (s.startsWith("@") ? s.split("/").slice(0, 2).join("/") : s.split("/")[0]))
+  );
+  const missing = [...imported].filter((name) => !declared.has(name));
+  check(`${f} imports only declared dependencies${missing.length ? ` (missing: ${missing.join(", ")})` : ""}`, missing.length === 0);
+}
+
+// Release gate on the bundle that gets published: a task without the local token is refused.
+// 0.1.2 went out hours before that check landed. Needs no Ollama and opens no browser.
+const probeDir = mkdtempSync(join(tmpdir(), "yadagent-verify-"));
+const port = 30000 + (process.pid % 20000);
+const server = spawn(process.execPath, [join(DIST, "serve.js")], {
+  env: { ...process.env, YAD_PORT: String(port), YAD_HOST: "127.0.0.1", YAD_DATA_DIR: probeDir, OLLAMA_BASE_URL: "http://127.0.0.1:9" },
+  stdio: "ignore",
+});
+let status = 0;
+for (let i = 0; i < 100 && server.exitCode === null; i++) {
+  try {
+    const up = await fetch(`http://127.0.0.1:${port}/status`);
+    if (up.ok) {
+      status = (await fetch(`http://127.0.0.1:${port}/goal`, { method: "POST", body: "{}" })).status;
+      break;
+    }
+  } catch {
+    // not listening yet
+  }
+  await new Promise((r) => setTimeout(r, 200));
+}
+if (server.exitCode === null) server.kill();
+check(`serve.js starts and refuses POST /goal without a token (got HTTP ${status})`, status === 401);
 
 if (failures > 0) {
   console.error(`\n${failures} check(s) failed.`);

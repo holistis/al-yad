@@ -30,6 +30,7 @@ Runs a standalone HTTP automation server. No browser extension, no paired sessio
 Every run starts a fresh, empty browser. Nothing from your real browser profile carries over, no saved logins, no cookies. That is a real tradeoff, not a limitation to work around: if you want your own logged-in session, that is what `pair` is for.
 
 ```bash
+npx playwright install chromium   # once: downloads the headless browser
 OLLAMA_BASE_URL=http://localhost:11434 npx yadagent serve
 ```
 
@@ -43,6 +44,15 @@ Environment variables:
 | `YAD_HOST` | no | `127.0.0.1` | Interface to bind to. Set this explicitly (e.g. `0.0.0.0`) to reach the server from another machine. Non-local requests then still require `YAD_EXTERNAL_MODE=1` plus a valid `X-API-Key` from `YAD_API_KEYS` — set only `YAD_HOST`, without those, and remote requests keep getting a 403. |
 
 Endpoints once running: `GET /status`, `POST /goal` (body: `{ goal, url?, domains?, maxSteps?, sync? }`).
+
+Everything except `GET /status` needs the header `X-Yad-Token`. The server writes the token to `companion-token.txt` in its data folder on first start (`YAD_DATA_DIR`, or `data/` under the folder you start it from), so only something that can read that file can give it a task:
+
+```bash
+curl -X POST http://127.0.0.1:3747/goal -H "X-Yad-Token: $(cat data/companion-token.txt)" \
+  -d '{"goal":"Read the page title","url":"https://example.com"}'
+```
+
+Versions before 0.1.3 did not have this check. Upgrade if you run `serve`.
 
 Built-in guardrails, always on regardless of configuration: a hard concurrency limit, goal text sanitization, a scope guard that blocks actions outside domains you allow, a hard deny-list on payment and checkout paths, a 10 MB request-body cap, and a Host-header check against DNS-rebinding attempts.
 
