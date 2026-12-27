@@ -113,8 +113,8 @@ describe("guard", () => {
   it("laat alleen de eigen namen en het ingestelde bindadres toe", () => {
     expect(isAllowedHost("localhost:3760", 3760, "127.0.0.1")).toBe(true);
     expect(isAllowedHost("[::1]:3760", 3760, "::1")).toBe(true);
-    expect(isAllowedHost("100.64.0.5:3760", 3760, "100.64.0.5")).toBe(true);
-    expect(isAllowedHost("100.64.0.5:3760", 3760, "0.0.0.0")).toBe(false);
+    expect(isAllowedHost("10.0.0.5:3760", 3760, "10.0.0.5")).toBe(true);
+    expect(isAllowedHost("10.0.0.5:3760", 3760, "0.0.0.0")).toBe(false);
     expect(isAllowedHost("127.0.0.1.evil.example.com:3760", 3760, "127.0.0.1")).toBe(false);
     expect(isAllowedHost("localhost:9999", 3760, "127.0.0.1")).toBe(false);
     expect(isAllowedHost(undefined, 3760, "127.0.0.1")).toBe(false);
