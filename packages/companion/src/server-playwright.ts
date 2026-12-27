@@ -1,7 +1,7 @@
 /**
  * YAD server-playwright — Standalone HTTP server voor externe /goal-requests.
  *
- * Draait op 0.0.0.0:3748 (instelbaar via YAD_SERVER_PORT).
+ * Draait op 0.0.0.0:3748 (instelbaar via YAD_SERVER_PORT en YAD_SERVER_HOST).
  * Gebruikt Playwright (headless Chromium) — geen Chrome-extensie nodig.
  * LLM: Ollama only (OLLAMA_BASE_URL + YAD_EXTERNAL_OLLAMA_MODEL).
  * Auth: X-API-Key header (YAD_API_KEYS). GET / en /ui (de bedieningspagina) vereisen een
@@ -48,6 +48,7 @@ if (!process.env["YAD_EXTERNAL_MODE"]) {
 }
 
 const PORT = parseInt(process.env["YAD_SERVER_PORT"] ?? "3748", 10);
+const HOST = process.env["YAD_SERVER_HOST"] ?? "0.0.0.0";
 const log = (m: string): void => console.log(`[yad-server] ${new Date().toISOString()} ${m}`);
 
 // ── Mutex: één Playwright-run tegelijk ─────────────────────────────────────
@@ -343,7 +344,7 @@ function safeEqualStr(a: string, b: string): boolean {
 }
 
 // ── HTTP server ─────────────────────────────────────────────────────────────
-const server = createServer(async (req: IncomingMessage, res: ServerResponse) => {
+async function handle(req: IncomingMessage, res: ServerResponse): Promise<void> {
   // VEILIGHEIDSFIX (2026-10-11): url was voorheen de RAUWE req.url inclusief querystring,
   // maar geen enkele routematch hieronder verwachtte ooit een querystring (allemaal exacte
   // "===" of "startsWith" tegen een kaal pad) -- dus een querystring eraf splitsen breekt
@@ -414,7 +415,8 @@ const server = createServer(async (req: IncomingMessage, res: ServerResponse) =>
       return;
     }
 
-    if (typeof body.goal !== "string" || !body.goal.trim()) {
+    // Ook "null" is geldige JSON, vandaar body?.
+    if (typeof body?.goal !== "string" || !body.goal.trim()) {
       json(res, 400, { ok: false, detail: "'goal' is verplicht (string)" });
       return;
     }
@@ -444,10 +446,19 @@ const server = createServer(async (req: IncomingMessage, res: ServerResponse) =>
   }
 
   json(res, 404, { error: "Niet gevonden", endpoints: ["GET /status", "POST /goal"] });
+}
+
+// Vangnet: een onverwachte throw mag het proces niet meenemen (unhandledRejection stopt Node).
+const server = createServer((req, res) => {
+  handle(req, res).catch((e) => {
+    log(`Onverwachte fout bij ${req.method ?? "?"}: ${(e as Error).message}`);
+    if (!res.headersSent) json(res, 500, { error: "Interne serverfout" });
+    else res.end();
+  });
 });
 
-server.listen(PORT, "0.0.0.0", () => {
-  log(`YAD Playwright-server actief op 0.0.0.0:${PORT}`);
+server.listen(PORT, HOST, () => {
+  log(`YAD Playwright-server actief op ${HOST}:${PORT}`);
   log(`Ollama: ${process.env["OLLAMA_BASE_URL"] ?? "NIET GECONFIGUREERD"}`);
   log(`Model:  ${process.env["YAD_EXTERNAL_OLLAMA_MODEL"] ?? "qwen2.5:7b (default)"}`);
   log(`Auth:   ${process.env["YAD_API_KEYS"] ? "API-keys aanwezig" : "GEEN API-KEYS — alle requests geblokkeerd"}`);
