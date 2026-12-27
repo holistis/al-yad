@@ -42,6 +42,7 @@
 import { createServer, type IncomingMessage, type ServerResponse } from "node:http";
 import process from "node:process";
 import { loadEnvFile } from "@yad/companion/dist/env.js";
+import { isAllowedHost } from "./guard.js";
 import { PAGE_HTML } from "./page.js";
 import { RunState } from "./run-state.js";
 import { runGoal } from "./runner.js";
@@ -179,6 +180,11 @@ const server = createServer(async (req: IncomingMessage, res: ServerResponse) =>
   // Vangnet: één onverwachte throw ergens in de routing mag nooit het hele
   // proces meeslepen.
   try {
+    if (!isAllowedHost(req.headers.host, PORT, HOST)) {
+      json(res, 403, { ok: false, detail: "Ongeldige Host-header — verzoek geweigerd" });
+      return;
+    }
+
     const url = req.url ?? "/";
     const method = req.method ?? "GET";
 

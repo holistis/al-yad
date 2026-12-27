@@ -53,6 +53,9 @@ importers:
       typescript:
         specifier: ^7.1.2
         version: 7.1.2
+      vitest:
+        specifier: ^5.1.2
+        version: 5.1.2(@types/node@22.20.5)(jsdom@30.1.3)(vite@6.4.6(@types/node@22.20.5)(jiti@2.7.0)(tsx@4.23.16))
 
   packages/desktop-app:
     dependencies:
@@ -72,6 +75,9 @@ importers:
       typescript:
         specifier: ^7.1.2
         version: 7.1.2
+      vitest:
+        specifier: ^5.1.2
+        version: 5.1.2(@types/node@22.20.5)(jsdom@30.1.3)(vite@6.4.6(@types/node@22.20.5)(jiti@2.7.0)(tsx@4.23.16))
 
   packages/extension:
     dependencies:

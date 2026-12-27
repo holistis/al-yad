@@ -17,6 +17,8 @@ export interface WorkerPoolOptions {
   // geeft de worker-slot en de gebruiker in elk geval terug.
   timeoutMs: number;
   log: (msg: string) => void;
+  // Per job opgevraagd, zodat de volgorde van opstarten niet uitmaakt.
+  authToken?: () => string | null;
 }
 
 // Losse vorm van de /goal-response uit main-server.ts; alles optioneel omdat we
@@ -84,9 +86,12 @@ export class WorkerPool {
     const timer = setTimeout(() => ctrl.abort(), this.opts.timeoutMs);
 
     try {
+      const token = this.opts.authToken?.() ?? null;
       const res = await fetch(`${this.opts.yadServerUrl}/goal`, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: { "Content-Type": "application/json", ...(token ? { "X-Yad-Token": token } : {}) },
+        // Een doorverwijzing zou de token-header naar een ander adres meenemen.
+        redirect: "error",
         body: JSON.stringify({
           goal: job.goal,
           url: job.url,

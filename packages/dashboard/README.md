@@ -31,6 +31,21 @@ Open daarna `http://127.0.0.1:3760/`.
 | `DASHBOARD_HOST` | `127.0.0.1` | Bind-adres — bewust lokaal, geen `0.0.0.0` default |
 | `DASHBOARD_CONCURRENCY` | `5` | Max. gelijktijdige `/goal`-runs vanuit dit dashboard (geklemd op 9 — strikt onder `main-server.ts`'s eigen `MAX_CONCURRENT=10`, zodat er altijd ruimte overblijft voor andere afnemers) |
 | `YAD_JOB_TIMEOUT_MS` | `1200000` (20 min) | Harde ceiling per job-call naar `main-server.ts`; voorkomt dat een hangende `fetch()` een worker-slot voor altijd bezet houdt |
+| `YAD_TOKEN` | leeg | Het token dat `main-server.ts` eist in `X-Yad-Token`. Nodig als de server op een andere machine draait |
+| `YAD_TOKEN_FILE` / `YAD_DATA_DIR` | zie hieronder | Waar het tokenbestand van een lokale server staat |
+
+## Token en toegang
+
+`main-server.ts` maakt bij het opstarten `companion-token.txt` aan in zijn datamap en
+weigert elke taak zonder dat token. Het dashboard leest het bestand per taak uit, maar
+alleen als `YAD_SERVER_URL` naar deze machine wijst. Zonder `YAD_TOKEN_FILE` of
+`YAD_DATA_DIR` zoekt het in `data/` onder de werkmap, onder `packages/companion` en onder
+de hoofdmap van de repo. Geeft een taak "Ongeldig of ontbrekend token", dan noemt die
+melding het bestand dat de server verwacht.
+
+Het dashboard beantwoordt alleen verzoeken met `localhost`, `127.0.0.1` of
+`DASHBOARD_HOST` als `Host`-header, zodat een webpagina het niet via DNS-rebinding kan
+bedienen.
 
 ## Endpoints
 
