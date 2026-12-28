@@ -253,11 +253,20 @@ function renderHistory() {
   const list = document.getElementById("history-list");
   if (!hist.length) { section.style.display = "none"; return; }
   section.style.display = "block";
-  list.innerHTML = hist.map(h =>
-    '<div class="hist-item" onclick="document.getElementById(\\'goal\\').value=\\''+h.goal.replace(/'/g,"\\\\'")+'\\'">' +
-    '<div class="hist-goal">' + h.goal.slice(0, 80) + (h.goal.length > 80 ? "..." : "") + " <small style=\\"color:#475569\\">" + h.ts + "</small></div>" +
-    '<div class="hist-result">' + (h.summary || "(geen samenvatting)").slice(0, 100) + "</div></div>"
-  ).join("");
+  // Alleen textContent: de samenvatting komt van een taalmodel dat webpagina's leest, en deze
+  // pagina kent de API-sleutel. Als HTML ingevoegd kan een gelezen pagina hier script draaien.
+  list.textContent = "";
+  for (const h of hist) {
+    const item = document.createElement("div"); item.className = "hist-item";
+    item.addEventListener("click", () => { GOAL.value = h.goal; });
+    const goalEl = document.createElement("div"); goalEl.className = "hist-goal";
+    goalEl.textContent = h.goal.slice(0, 80) + (h.goal.length > 80 ? "... " : " ");
+    const time = document.createElement("small"); time.style.color = "#475569"; time.textContent = h.ts;
+    goalEl.append(time);
+    const result = document.createElement("div"); result.className = "hist-result";
+    result.textContent = (h.summary || "(geen samenvatting)").slice(0, 100);
+    item.append(goalEl, result); list.append(item);
+  }
 }
 
 document.getElementById("form").addEventListener("submit", async (e) => {
