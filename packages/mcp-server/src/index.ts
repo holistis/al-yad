@@ -6,7 +6,7 @@ import * as companion from "./companion-client.js";
 
 const server = new McpServer({
   name: "yad-agent",
-  version: "0.1.0",
+  version: "0.1.3",
 });
 
 function textResult(value: unknown): { content: Array<{ type: "text"; text: string }> } {

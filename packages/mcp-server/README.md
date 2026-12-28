@@ -33,6 +33,8 @@ Claude Code (`.mcp.json` or `claude mcp add`):
 
 If Yad's companion runs on a non-default port, set `YAD_COMPANION_URL` (defaults to `http://127.0.0.1:3747`).
 
+The companion only accepts requests that carry its token (the `X-Yad-Token` header). For a companion on this machine the server finds the token file of a standard install by itself. For any other setup, including a named instance, set `YAD_TOKEN_FILE` to that install's `companion-token.txt`, or `YAD_TOKEN` to its content. Versions before 0.1.3 did not send the token, so only `yad_status` works with them against a current companion.
+
 ## Tools
 
 | Tool | What it does |
