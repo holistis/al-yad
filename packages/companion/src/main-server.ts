@@ -9,7 +9,7 @@
  *
  * OMGEVING:
  *   OLLAMA_BASE_URL   — verplicht, bv. http://localhost:11434
- *   OLLAMA_MODEL      — optioneel, default qwen2.5:7b
+ *   OLLAMA_MODEL      — optioneel, default qwen2.5:7b-instruct
  *   YAD_PORT          — optioneel, default 3747
  *   YAD_HOST          — optioneel, default 127.0.0.1 (alleen lokaal). Zet dit
  *                       bewust op 0.0.0.0 om van buiten bereikbaar te zijn —
@@ -149,7 +149,7 @@ function hasValidHostHeader(req: IncomingMessage): boolean {
 
 const authToken = loadOrCreateAuthToken(log);
 
-const server = createServer(async (req: IncomingMessage, res: ServerResponse) => {
+async function handle(req: IncomingMessage, res: ServerResponse): Promise<void> {
   const url = req.url ?? "/";
   const method = req.method ?? "GET";
 
@@ -218,6 +218,12 @@ const server = createServer(async (req: IncomingMessage, res: ServerResponse) =>
       return;
     }
 
+    // Ook "null" is geldige JSON.
+    if (!parsed || typeof parsed !== "object") {
+      json(res, 400, { ok: false, detail: "Request-body moet een JSON-object zijn" });
+      return;
+    }
+
     const rawGoal = typeof parsed["goal"] === "string" ? parsed["goal"].slice(0, 1000) : null;
     if (!rawGoal?.trim()) {
       json(res, 400, { ok: false, detail: "Veld 'goal' is verplicht en mag niet leeg zijn" });
@@ -260,6 +266,12 @@ const server = createServer(async (req: IncomingMessage, res: ServerResponse) =>
       createdAt: Date.now(),
     };
 
+    // Nogmaals, nu zonder await ertussen: verzoeken die tegelijk binnenkomen passeren de
+    // eerste controle allemaal terwijl hun body nog onderweg is.
+    if (activeRuns >= MAX_CONCURRENT) {
+      json(res, 429, { ok: false, detail: `Te veel gelijktijdige runs (max ${MAX_CONCURRENT})` });
+      return;
+    }
     activeRuns++;
     const hand = new PlaywrightHand({
       headless: true,
@@ -347,6 +359,16 @@ const server = createServer(async (req: IncomingMessage, res: ServerResponse) =>
   }
 
   json(res, 404, { ok: false, detail: `Geen route voor ${method} ${url}` });
+}
+
+// Vangnet: een onverwachte throw in de routing mag het proces (en elke lopende run) niet
+// meenemen. Zonder dit wordt zo'n throw een unhandledRejection en stopt Node.
+const server = createServer((req, res) => {
+  handle(req, res).catch((e) => {
+    log(`Onverwachte fout bij ${req.method ?? "?"} ${req.url ?? "?"}: ${(e as Error).message}`);
+    if (!res.headersSent) json(res, 500, { ok: false, detail: "Interne serverfout" });
+    else res.end();
+  });
 });
 
 server.listen(PORT, HOST, () => {

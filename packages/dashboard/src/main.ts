@@ -24,6 +24,11 @@
  *                           naar main-server.ts's /goal — zonder dit blijft een hangende
  *                           fetch() een worker-slot voor altijd bezet en loopt de pool bij
  *                           `concurrency` keer volledig vast.
+ *   YAD_TOKEN, YAD_TOKEN_FILE, YAD_DATA_DIR
+ *                         — optioneel: het token (of de plek ervan) dat main-server.ts eist.
+ *                           Zie guard.ts; een tokenbestand gaat alleen naar een lokale server.
+ *
+ * Verzoeken met een andere Host-header dan localhost, 127.0.0.1 of DASHBOARD_HOST krijgen 403.
  *
  * ENDPOINTS:
  *   GET  /            → statische dashboard-pagina (form + pollende tabel)
@@ -34,7 +39,10 @@
  */
 
 import { createServer, type IncomingMessage, type ServerResponse } from "node:http";
+import { dirname, join } from "node:path";
 import process from "node:process";
+import { fileURLToPath } from "node:url";
+import { isAllowedHost, readCompanionToken } from "./guard.js";
 import { JobStore } from "./job-store.js";
 import { WorkerPool } from "./worker-pool.js";
 import { PAGE_HTML } from "./page.js";
@@ -61,12 +69,21 @@ const MAX_BODY_BYTES = 100 * 1024;
 
 const log = (m: string): void => console.log(`[dashboard] ${m}`);
 
+// Waar main-server.ts zijn token neerzet hangt af van zijn werkmap; dit zijn de gangbare plekken.
+const HERE = dirname(fileURLToPath(import.meta.url));
+const TOKEN_CANDIDATES = [
+  join(process.cwd(), "data", "companion-token.txt"),
+  join(HERE, "..", "..", "companion", "data", "companion-token.txt"),
+  join(HERE, "..", "..", "..", "data", "companion-token.txt"),
+];
+
 const store = new JobStore();
 const pool = new WorkerPool(store, {
   yadServerUrl: YAD_SERVER_URL,
   concurrency: CONCURRENCY,
   timeoutMs: JOB_TIMEOUT_MS,
   log,
+  authToken: () => readCompanionToken(YAD_SERVER_URL, process.env, TOKEN_CANDIDATES),
 });
 
 function json(res: ServerResponse, status: number, data: unknown): void {
@@ -126,6 +143,11 @@ const server = createServer(async (req: IncomingMessage, res: ServerResponse) =>
   // parse-fout) mag nooit het hele proces meeslepen — zonder deze try/catch wordt
   // zo'n throw een unhandledRejection en beëindigt Node standaard het proces.
   try {
+    if (!isAllowedHost(req.headers.host, PORT, HOST)) {
+      json(res, 403, { ok: false, detail: "Ongeldige Host-header — verzoek geweigerd" });
+      return;
+    }
+
     const url = req.url ?? "/";
     const method = req.method ?? "GET";
 

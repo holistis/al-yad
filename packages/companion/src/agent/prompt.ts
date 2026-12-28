@@ -28,7 +28,7 @@ Available actions (use inside "steps" array):
 { "kind": "hover", "ref": "e6" }              // hover over element to trigger tooltip/dropdown — use before clicking a menu that only appears on hover
 { "kind": "keyboard", "key": "Tab" }          // press a keyboard key globally or on a ref; key examples: "Tab", "Shift+Tab", "Escape", "Enter", "Control+a", "ArrowDown"
 { "kind": "upload", "ref": "e5", "filename": "test.svg", "content": "<svg>...</svg>", "mimeType": "image/svg+xml" }  // upload plain-text file to an input[type=file]; content = file text
-{ "kind": "upload-local", "ref": "e5", "path": "C:\\Users\\hp\\Desktop\\cv.pdf" }  // upload a local file from disk to a file input; use this when user wants to upload a file from their computer
+{ "kind": "upload-local", "ref": "e5", "path": "C:\\Users\\username\\Desktop\\cv.pdf" }  // upload a local file from disk to a file input; use this when user wants to upload a file from their computer
 { "kind": "select", "ref": "e7", "value": "..." }
 { "kind": "extract", "what": "what to read", "ref": "e2" }   // ref optional
 { "kind": "scroll", "direction": "down", "amount": 3 }      // scroll page; direction: down/up/left/right; amount = scroll units (default 3)

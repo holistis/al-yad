@@ -10,22 +10,34 @@
  * Zonder deze test beschermt niets die klasse fouten tegen een volgende
  * wijziging.
  */
-import { describe, expect, it } from "vitest";
+import { afterAll, describe, expect, it } from "vitest";
 import { execFileSync } from "node:child_process";
-import { mkdtempSync, rmSync, readFileSync, existsSync, statSync, writeFileSync } from "node:fs";
+import { copyFileSync, mkdirSync, mkdtempSync, rmSync, readFileSync, existsSync, statSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
 const repoRoot = join(__dirname, "..", "..", "..");
-const setupNativeHostTs = join(repoRoot, "scripts", "setup-native-host.ts");
-const setupHostNpmMjs = join(
-  repoRoot,
-  "packages",
-  "companion",
-  "npm-package",
-  "src",
-  "setup-host-npm.mjs",
-);
+
+// Beide scripts rekenen alles vanaf hun eigen map. Ze draaien hier als kopie in een
+// tijdelijke boom: tegen de echte repo overschreven ze de vastgelegde extensiesleutel en
+// het native-host-manifest van wie de tests draaide.
+const sandbox = mkdtempSync(join(tmpdir(), "yad-setup-sandbox-"));
+mkdirSync(join(sandbox, "scripts"));
+mkdirSync(join(sandbox, "npm-src"));
+const setupNativeHostTs = join(sandbox, "scripts", "setup-native-host.ts");
+const setupHostNpmMjs = join(sandbox, "npm-src", "setup-host-npm.mjs");
+copyFileSync(join(repoRoot, "scripts", "setup-native-host.ts"), setupNativeHostTs);
+copyFileSync(join(repoRoot, "packages", "companion", "npm-package", "src", "setup-host-npm.mjs"), setupHostNpmMjs);
+afterAll(() => rmSync(sandbox, { recursive: true, force: true }));
+
+const REPO_FILES = [
+  join(repoRoot, "packages", "extension", ".keys", "manifest-key.txt"),
+  join(repoRoot, "packages", "extension", ".keys", "ext-id.txt"),
+  join(repoRoot, "native-messaging", "com.yad.companion.json"),
+  join(repoRoot, "native-messaging", "yad-companion-launcher.bat"),
+];
+const readRepoFiles = () => REPO_FILES.map((f) => (existsSync(f) ? readFileSync(f, "utf8") : null));
+const repoFilesBefore = readRepoFiles();
 
 function runScript(
   scriptPath: string,
@@ -103,8 +115,8 @@ describe("scripts/setup-native-host.ts — instantie-validatie (regressie)", () 
       }, repoRoot);
       expect(status).toBe(0);
 
-      const manifestPath = join(repoRoot, "native-messaging", "com.yad.companion.regtest.json");
-      const launcherPath = join(repoRoot, "native-messaging", "yad-companion-launcher-regtest.bat");
+      const manifestPath = join(sandbox, "native-messaging", "com.yad.companion.regtest.json");
+      const launcherPath = join(sandbox, "native-messaging", "yad-companion-launcher-regtest.bat");
       expect(existsSync(manifestPath)).toBe(true);
       expect(existsSync(launcherPath)).toBe(true);
 
@@ -117,9 +129,6 @@ describe("scripts/setup-native-host.ts — instantie-validatie (regressie)", () 
       expect(launcher).toContain("data-instance");
       expect(launcher).toContain("regtest");
     } finally {
-      rmSync(join(repoRoot, "native-messaging", "com.yad.companion.regtest.json"), { force: true });
-      rmSync(join(repoRoot, "native-messaging", "yad-companion-launcher-regtest.bat"), { force: true });
-      rmSync(join(repoRoot, "data-instance", "regtest"), { force: true, recursive: true });
       rmSync(tmp, { force: true, recursive: true });
     }
   });
@@ -127,7 +136,7 @@ describe("scripts/setup-native-host.ts — instantie-validatie (regressie)", () 
   it("laat het standaardpad (geen YAD_INSTANCE) exact ongewijzigd: geen extra env-regels in de launcher", () => {
     const { status } = runScript(setupNativeHostTs, "tsx", {}, repoRoot);
     expect(status).toBe(0);
-    const launcherPath = join(repoRoot, "native-messaging", "yad-companion-launcher.bat");
+    const launcherPath = join(sandbox, "native-messaging", "yad-companion-launcher.bat");
     const launcher = readFileSync(launcherPath, "utf8");
     // Alleen de shebang-regel en de daadwerkelijke node-aanroep, geen `set`-regels.
     expect(launcher.split("\r\n").filter(Boolean)).toEqual([
@@ -139,7 +148,7 @@ describe("scripts/setup-native-host.ts — instantie-validatie (regressie)", () 
   it("schrijft/hertrekt de private extensie-sleutel als owner-only (0600) op niet-Windows (adversariele review 2026-09-11, finding 16)", () => {
     const { status } = runScript(setupNativeHostTs, "tsx", {}, repoRoot);
     expect(status).toBe(0);
-    const privPath = join(repoRoot, "packages", "extension", ".keys", "ext-private.pem");
+    const privPath = join(sandbox, "packages", "extension", ".keys", "ext-private.pem");
     expect(existsSync(privPath)).toBe(true);
     if (process.platform !== "win32") {
       const mode = statSync(privPath).mode & 0o777;
@@ -193,9 +202,7 @@ describe("setup-host-npm.mjs — instantie-validatie (regressie)", () => {
     // De companionEntry-check verwacht een sibling pair-host.js naast het script
     // zelf; zonder een echte build zetten we hier een lege stand-in neer zodat
     // het script voorbij die check komt en echt een sleutel genereert.
-    const dummyPairHost = join(repoRoot, "packages", "companion", "npm-package", "src", "pair-host.js");
-    const dummyAlreadyExisted = existsSync(dummyPairHost);
-    if (!dummyAlreadyExisted) writeFileSync(dummyPairHost, "// test-stand-in\n", "utf8");
+    writeFileSync(join(sandbox, "npm-src", "pair-host.js"), "// test-stand-in\n", "utf8");
     try {
       const { status } = runScript(setupHostNpmMjs, "node", {
         USERPROFILE: fakeHome,
@@ -209,8 +216,13 @@ describe("setup-host-npm.mjs — instantie-validatie (regressie)", () => {
         expect(mode).toBe(0o600);
       }
     } finally {
-      if (!dummyAlreadyExisted) rmSync(dummyPairHost, { force: true });
       rmSync(fakeHome, { force: true, recursive: true });
     }
+  });
+});
+
+describe("de echte repo", () => {
+  it("is na alle scriptproeven hierboven niet aangeraakt", () => {
+    expect(readRepoFiles()).toEqual(repoFilesBefore);
   });
 });
