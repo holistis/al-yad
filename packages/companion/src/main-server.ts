@@ -9,7 +9,7 @@
  *
  * OMGEVING:
  *   OLLAMA_BASE_URL   — verplicht, bv. http://localhost:11434
- *   OLLAMA_MODEL      — optioneel, default qwen2.5:7b
+ *   OLLAMA_MODEL      — optioneel, default qwen2.5:7b-instruct
  *   YAD_PORT          — optioneel, default 3747
  *   YAD_HOST          — optioneel, default 127.0.0.1 (alleen lokaal). Zet dit
  *                       bewust op 0.0.0.0 om van buiten bereikbaar te zijn —

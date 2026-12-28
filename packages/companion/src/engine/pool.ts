@@ -61,6 +61,18 @@ export function isLokaleUrl(url: string): boolean {
   }
 }
 
+/**
+ * Het adres van Ollama zoals de chat-aanroep het nodig heeft. De meeste handleidingen, ook
+ * onze eigen README, noemen OLLAMA_BASE_URL zonder /v1, terwijl de chat daar wel onder hangt:
+ * zonder /v1 gaf elke opdracht een 404. Staat er al een versiestuk in het pad (/v1,
+ * /v1beta/openai), dan blijft het adres zoals het is.
+ */
+export function ollamaBaseUrl(env: PoolEnv): string {
+  const basis = (env.OLLAMA_BASE_URL ?? "http://localhost:11434").trim().replace(/\/+$/, "");
+  const pad = basis.replace(/^[a-z][a-z0-9+.-]*:\/\/[^/]*/i, "");
+  return /(^|\/)v\d+[a-z0-9]*(\/|$)/i.test(pad) ? basis : `${basis}/v1`;
+}
+
 export function buildPool(env: PoolEnv = process.env as PoolEnv): LlmProvider[] {
   const providers: LlmProvider[] = [];
 
@@ -85,7 +97,7 @@ export function buildPool(env: PoolEnv = process.env as PoolEnv): LlmProvider[] 
    */
   const alleenLokaal = staatOpAlleenLokaal(env);
   if (alleenLokaal) {
-    const basis = env.OLLAMA_BASE_URL ?? "http://localhost:11434/v1";
+    const basis = ollamaBaseUrl(env);
     // Deze stand sloot wél elke cloudprovider uit, maar keek niet naar WAAR Ollama draait.
     // Op deze machine wees OLLAMA_BASE_URL naar een eigen server in Frankfurt, over gewoon
     // http. De stand die belooft dat er niets weggaat, stuurde dan dus alsnog de volledige
@@ -162,7 +174,7 @@ export function buildPool(env: PoolEnv = process.env as PoolEnv): LlmProvider[] 
   providers.push(
     new OpenAICompatibleProvider({
       name: "ollama",
-      baseUrl: env.OLLAMA_BASE_URL ?? "http://localhost:11434/v1",
+      baseUrl: ollamaBaseUrl(env),
       model: env.OLLAMA_MODEL ?? "qwen2.5:7b-instruct",
       apiKey: env.OLLAMA_API_KEY,
       tier: 2,
@@ -311,7 +323,7 @@ export function buildCheapPool(env: PoolEnv = process.env as PoolEnv): LlmProvid
     // Klein, snel lokaal model EERST: kost geen enkele gratis cloud-quota.
     new OpenAICompatibleProvider({
       name: "ollama-cheap",
-      baseUrl: env.OLLAMA_BASE_URL ?? "http://localhost:11434/v1",
+      baseUrl: ollamaBaseUrl(env),
       model: env.OLLAMA_JUDGE_MODEL ?? "qwen2.5:3b-instruct",
       apiKey: env.OLLAMA_API_KEY,
       tier: -1,
@@ -329,7 +341,7 @@ export function buildCheapPool(env: PoolEnv = process.env as PoolEnv): LlmProvid
   providers.push(
     new OpenAICompatibleProvider({
       name: "ollama",
-      baseUrl: env.OLLAMA_BASE_URL ?? "http://localhost:11434/v1",
+      baseUrl: ollamaBaseUrl(env),
       model: env.OLLAMA_MODEL ?? "qwen2.5:7b-instruct",
       apiKey: env.OLLAMA_API_KEY,
       tier: 2,
@@ -354,7 +366,7 @@ export function buildExternalOllamaPool(env: PoolEnv = process.env as PoolEnv): 
   return [
     new OpenAICompatibleProvider({
       name: "ollama-external",
-      baseUrl: env.OLLAMA_BASE_URL,
+      baseUrl: ollamaBaseUrl(env),
       model: env["YAD_EXTERNAL_OLLAMA_MODEL"] ?? "qwen2.5:7b",
       apiKey: env.OLLAMA_API_KEY,
       tier: 0,
